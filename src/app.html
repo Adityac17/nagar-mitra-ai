@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NagarMitra grievance routing</title>
+<meta name="claude:search" content="A case-study web app that routes synthetic citizen grievances from Patna to the right municipal department and drafts replies that quote and cite an official notice line for an officer to approve. Five tabs: an overview with the pipeline, workflow diagram and data; the prompt library; running experiments and the officer review console; results and evaluation; and responsible AI with the decision log. It resembles a clean civic helpdesk dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#faf8f5,#141210);--surface:light-dark(#ffffff,#1e1a17);--ink:light-dark(#1c1917,#f5f1ec);--muted:light-dark(#6b625a,#a8a097);--border:light-dark(#e7e1da,#2e2824);--accent:light-dark(#c2410c,#fb923c);--accent-soft:light-dark(#fdf0e8,#3a1f10);--danger:light-dark(#b91c1c,#f87171);--danger-soft:light-dark(#fdf0f0,#2b1316);--ok:light-dark(#15803d,#4ade80);--ok-soft:light-dark(#eef8f1,#102a1a);--warn:light-dark(#a16207,#facc15);--warn-soft:light-dark(#fdf8e4,#2e2808);--soft:light-dark(#f3efea,#26211d);--onaccent:light-dark(#ffffff,#141210);--nav:light-dark(#1c1917,#0e0c0b);--navink:#fafaf9;--navmuted:#b8afa6;--navactive:#fdba74;--r:10px}
+html[data-theme=light]{color-scheme:light}html[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15.5px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0 0 .5em;line-height:1.25}
+h1{font-size:clamp(28px,5vw,38px);font-weight:700;line-height:1.15;letter-spacing:-.01em}
+h2{font-size:22px;font-weight:600;margin-top:40px}
+h3{font-size:17px;font-weight:600}
+h1+*,h2+*{margin-top:0}
+p{margin:.4em 0 .8em}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+nav{position:sticky;top:0;z-index:20;background:var(--nav);border-bottom:1px solid var(--nav);display:flex;align-items:center;gap:2px;overflow-x:auto;white-space:nowrap;scrollbar-width:none;padding:0 12px}
+nav::-webkit-scrollbar{display:none}
+nav .brand{font-weight:700;font-size:17px;padding:0 14px 0 4px;color:var(--navink);flex:none}
+nav a{display:inline-flex;align-items:center;min-height:52px;padding:0 14px;color:var(--navmuted);text-decoration:none;font-weight:500;flex:none;border-bottom:2px solid transparent}
+nav a:hover{color:var(--navink)}
+nav a[aria-current=page]{color:var(--navactive);border-bottom-color:var(--navactive);font-weight:600}
+nav .pill{flex:none;margin-left:auto}
+.wrap{max-width:1080px;margin:0 auto;padding:40px 20px 56px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px;margin:0 0 16px;min-width:0;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.topic h3{margin-bottom:4px}.topic p{margin:0}
+.card>h3:first-child{margin-top:0}
+.sec+.sec{border-top:1px solid var(--border);margin-top:16px;padding-top:16px}
+.sec h3{font-size:15px;margin-bottom:8px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.canvas{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 32px}@media (max-width:900px){.canvas{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}}
+.cell h3{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:4px}
+.cell p{margin:0;font-size:15px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}@media (max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi b{display:block;font-size:34px;font-weight:700;line-height:1.1;color:var(--ink)}
+.kpi .l{display:block;font-weight:500;margin-top:2px}
+.kpi .s{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.mute{color:var(--muted)}.small{font-size:14px}
+.syn{font-size:13px;color:var(--muted);margin:0 0 8px}
+.lead{font-size:18px;max-width:68ch;color:var(--ink);margin:0 0 8px}
+.btn,button,select,input,textarea{font:inherit;color:inherit}
+.btn,button.btn{background:var(--accent);color:var(--onaccent);border:1px solid var(--accent);border-radius:8px;min-height:44px;padding:0 16px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.btn.sec{background:transparent;color:var(--accent);border-color:var(--border)}
+.btn.bad{background:var(--danger);border-color:var(--danger);color:#fff}
+.btn.bad.sec{background:transparent;color:var(--danger);border-color:var(--border)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.seg{display:inline-flex;gap:2px;background:var(--soft);border-radius:10px;padding:3px;margin:0 8px 8px 0;max-width:100%;overflow-x:auto}
+.seg button{background:transparent;border:0;border-radius:8px;min-height:40px;padding:0 16px;font-weight:500;color:var(--muted);cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--accent);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+@media (max-width:760px){.seg button{min-height:44px}}
+input,select,textarea{background:var(--surface);border:1px solid var(--border);border-radius:8px;min-height:44px;padding:8px 10px;max-width:100%}
+textarea{width:100%;min-height:110px;resize:vertical}
+input[type=checkbox]{min-height:0;width:22px;height:22px;accent-color:var(--accent);vertical-align:middle}
+label{display:block;font-weight:500;font-size:14px;margin:.4em 0 .2em}
+label.inl{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin:8px 0}
+.row>div{min-width:0}
+.tw{overflow-x:auto;max-width:100%;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:13px;white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+.wide{min-width:240px}
+.chip{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12.5px;font-weight:500;background:var(--soft);color:var(--muted);white-space:nowrap;margin:1px 3px 1px 0}
+.chip.info{background:var(--accent-soft);color:var(--accent)}
+.chip.good{background:var(--ok-soft);color:var(--ok)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.bad{background:var(--danger-soft);color:var(--danger)}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;letter-spacing:.03em;background:var(--soft);color:var(--muted)}
+.pill.live{background:var(--accent-soft);color:var(--accent)}
+.bar{position:relative;min-width:90px;height:22px;background:var(--soft);border-radius:6px;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);opacity:.3}
+.bar b{position:relative;padding-left:8px;font-weight:500;font-size:13px;line-height:22px}
+.pipe{display:flex;align-items:stretch;margin:24px 0 8px}
+.stage{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:8px}
+.stage .box{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;flex:1;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.stage .box b{display:block;font-weight:600;line-height:1.25;margin-bottom:4px}
+.stage .gate{font-size:13px;color:var(--muted);padding:0 4px}
+.arr{flex:none;width:28px;align-self:flex-start;margin-top:30px;text-align:center;color:var(--muted);font-size:18px}
+.defs{margin:0}.defs dt{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:18px 0 6px}.defs dt:first-child{margin-top:0}.defs dd{margin:0;min-width:0}
+pre{background:var(--bg);padding:12px 14px;overflow-x:auto;white-space:pre-wrap;word-break:break-word;font-size:13px;border-radius:8px;max-width:100%;margin:6px 0;font-family:ui-monospace,Menlo,Consolas,monospace}
+.rv{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:20px;align-items:start}
+.qrow{display:block;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--border);padding:10px 8px;cursor:pointer;min-height:44px;border-radius:0}
+.qrow:hover{background:var(--bg)}
+.qrow[aria-current=true]{background:var(--accent-soft);border-radius:8px;border-bottom-color:transparent}
+#rvq{max-height:640px;overflow:auto}
+.mm{overflow-x:auto;background-color:var(--surface);--grid:light-dark(rgba(28,25,23,.07),rgba(245,241,236,.07));--grid2:light-dark(rgba(28,25,23,.13),rgba(245,241,236,.12));background-image:linear-gradient(var(--grid2) 1px,transparent 1px),linear-gradient(90deg,var(--grid2) 1px,transparent 1px),linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:100px 100px,100px 100px,20px 20px,20px 20px;background-position:-1px -1px;border:1px solid var(--border);border-radius:var(--r);padding:16px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.mm svg{max-width:100%;height:auto}
+.prog{height:8px;background:var(--soft);border-radius:99px;overflow:hidden;margin:8px 0}.prog i{display:block;height:100%;background:var(--accent)}
+.log{max-height:240px;overflow:auto;font-size:13px;font-family:ui-monospace,Menlo,monospace;color:var(--muted)}
+.fails li{color:var(--danger)}
+.pass li{color:var(--ok)}
+ul,ol{padding-left:20px}
+.q{border-left:2px solid var(--accent);padding:2px 12px;margin:8px 0;color:var(--ink)}
+.big{font-size:20px;font-weight:600;line-height:1.35}
+.answer{background:var(--accent-soft);border-color:transparent;padding:24px}
+.answer .big{margin:0 0 8px}
+.xrow{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.6fr) auto;gap:8px 20px;align-items:center;padding:14px 0;border-bottom:1px solid var(--border)}
+.xrow:last-child{border-bottom:0}
+.xrow b{font-weight:600}.xrow>div>b,.xrow>div>span{display:block}.xrow .small>span{margin-top:6px}
+.xrow .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+@media (max-width:760px){.xrow{grid-template-columns:minmax(0,1fr)}.xrow .acts{justify-content:flex-start}}
+.steps{margin:8px 0;padding-left:22px}.steps li{margin:4px 0}
+footer{border-top:1px solid var(--border);margin-top:56px;padding-top:16px;font-size:13px;color:var(--muted)}
+#toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;z-index:50;max-width:90vw;display:none}
+details{margin:0 0 12px}
+details>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500;color:var(--ink)}
+details>summary::marker{color:var(--muted)}
+details.box{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:0 16px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+details.box[open]{padding-bottom:12px}
+details.box details>summary{font-weight:400}
+.tw details{margin:0}.tw details>summary{min-height:0;display:list-item}
+@media (max-width:820px){.pipe{flex-direction:column}.arr{width:auto;margin:0;align-self:center;transform:rotate(90deg);height:22px;line-height:22px}.rv{grid-template-columns:minmax(0,1fr)}#rvq{max-height:300px}.wrap{padding:28px 16px 48px}}
+</style>
+</head>
+<body>
+<nav id="nav" aria-label="Sections"></nav>
+<main class="wrap" id="main" tabindex="-1"><p>Loading...</p></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>/*__DATA__*/</script>
+<script>/*__BAKED__*/</script>
+<script>/*__PROMPTS__*/</script>
+<script>/*__CORE__*/</script>
+<script>
+{
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const D=DATA;NM.init(D);
+const G={};D.grievances.forEach(g=>G[g.id]=g);
+const BASE={};D.grievances.forEach(g=>BASE[g.id]=NM.runBaseline(g));
+const BEV=NM.evaluate(BASE);
+const TABS=[['overview','Overview'],['prompts','Prompts'],['run','Run & review'],['results','Results'],['responsible','Responsible AI']];
+const MM_URL='https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js';
+const NAMES=['decisions','timings','overrides','rubric','reflection'];
+const S={open:{},pp:'P1',live:false,health:null,runs:{},decisions:[],timings:[],overrides:{},rubric:{},reflection:{},sel:{},f:{lang:'',ward:'',cat:'',q:''},
+ pv:{P1:PROMPTS.P1.final,P2:PROMPTS.P2.final,P3:PROMPTS.P3.final},rv:{filter:'All',sel:null,t0:0,msg:''},man:{id:null,t0:0,q:''},
+ cfg:Object.assign({gemini_model:'gemini-flash-lite-latest',groq_model:'llama-3.3-70b-versatile',temperature:0.2,rpm_gemini:12,rpm_groq:8,tool:{E1:'groq',E3:'groq',E4:'groq'}},LS.get('nm_cfg',{})),
+ officer:LS.get('nm_officer','')};
+S.cfg.tool=Object.assign({E1:'groq',E3:'groq',E4:'groq'},S.cfg.tool||{});
+const COPY={};let copyN=0;
+const SYN='<p class="syn">Synthetic data, invented for coursework.</p>';
+const FOOT='<footer>AI-use disclosure: dataset, app and drafts built with Claude (Anthropic); model runs use Gemini and Groq free tiers. All grievances and notices are synthetic.</footer>';
+const fmt=v=>v==null?'-':v+'%';
+const bar=v=>v==null?'<span class="mute">-</span>':`<div class="bar"><i style="width:${Math.max(0,Math.min(100,v))}%"></i><b>${v}%</b></div>`;
+const tbl=(head,rows)=>`<div class="tw"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const chip=(t,c='')=>`<span class="chip ${c}">${esc(t)}</span>`;
+const vchip=v=>chip(v,v==='Correct'?'good':v==='Partly correct'?'warn':'bad');
+const copyBtn=(text,label='Copy')=>{const k='c'+(copyN++);COPY[k]=text;return `<button class="btn sec" data-act="copy" data-k="${k}">${esc(label)}</button>`};
+const today=()=>new Date().toISOString().slice(0,10);
+const other=p=>p==='gemini'?'groq':'gemini';
+const PNAME={gemini:'Gemini',groq:'Groq'};
+const csvCell=v=>{v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+const toCSV=(head,rows)=>[head,...rows].map(r=>r.map(csvCell).join(',')).join('\n');
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',3500)}
+function doCopy(text,btn){
+ const fail=()=>{if(btn){btn.textContent='Copy blocked: select text below';if(!btn.nextElementSibling||btn.nextElementSibling.tagName!=='TEXTAREA'){const ta=document.createElement('textarea');ta.value=text;ta.readOnly=true;btn.after(ta);ta.select()}}};
+ try{navigator.clipboard.writeText(text).then(()=>{if(btn){const o=btn.textContent;btn.textContent='Copied';setTimeout(()=>btn.textContent=o,1500)}},fail)}catch(e){fail()}
+}
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'text/csv'}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
+const exportBtn=(name,text,label)=>S.live?`<button class="btn sec" data-act="dl" data-name="${esc(name)}" data-k="${(COPY['d'+name]=text,'d'+name)}">${esc(label)}</button>`:copyBtn(text,'Copy CSV: '+label);
+
+/* ---------- runs and persistence ---------- */
+const runs=()=>Object.values(S.runs).sort((a,b)=>(b.started||'').localeCompare(a.started||''));
+const recCount=r=>Object.keys(r.records||{}).length;
+const aiRuns=()=>{const l=runs().filter(r=>(r.kind==='main'||r.kind==='compare')&&recCount(r)>0);return l.filter(r=>r.kind==='main').concat(l.filter(r=>r.kind!=='main'))};
+const mainRun=()=>runs().find(r=>r.kind==='main'&&recCount(r)>0)||null;
+const relRuns=()=>runs().filter(r=>r.kind==='reliability'&&Object.keys(r.rel||{}).length>0);
+const runLabel=r=>`${r.label} | ${PNAME[r.provider]||r.provider} | ${r.kind==='reliability'?Object.keys(r.rel||{}).length+' items':recCount(r)+' items'}${r.finished?'':' (unfinished)'} | ${(r.started||'').slice(0,16).replace('T',' ')}`;
+function pick(key,list){
+ const run=list.find(r=>r.id===S.sel[key])||list[0]||null;
+ const html=list.length?`<label for="sel_${key}">Run</label><select id="sel_${key}" data-sel="${key}">${list.map(r=>`<option value="${esc(r.id)}"${run&&r.id===run.id?' selected':''}>${esc(runLabel(r))}</option>`).join('')}</select>`:'';
+ return {run,html};
+}
+async function persist(name,val){
+ if(S.live){try{await fetch('/api/results/'+encodeURIComponent(name),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(val)})}catch(e){toast('Could not save '+name)}}
+ else LS.set('nm_'+name,val);
+}
+const saveAll=n=>persist(n,S[n]);
+async function loadAll(){
+ let src=BAKED||{};
+ if(S.live){try{const r=await fetch('/api/results');src=await r.json()}catch(e){src={}}}
+ Object.keys(src).forEach(k=>{if(k.indexOf('run_')===0)S.runs[k]=src[k]});
+ NAMES.forEach(n=>{let v=src[n];if(!S.live){const l=LS.get('nm_'+n,undefined);if(l!==undefined)v=l}if(v!==undefined)S[n]=v});
+}
+async function detect(){
+ if(location.protocol==='file:')return;
+ try{const c=new AbortController(),t=setTimeout(()=>c.abort(),1500);const r=await fetch('/api/health',{signal:c.signal});clearTimeout(t);const j=await r.json();if(j&&j.ok){S.live=true;S.health=j}}catch(e){S.live=false}
+}
+const saveRun=run=>{S.runs[run.id]=run;return persist(run.id,run)};
+
+/* ---------- scoring helpers ---------- */
+const ovOf=(run,id)=>((S.overrides[run.id]||{})[id]);
+const vOf=(run,p)=>ovOf(run,p.g.id)||p.s.verdict;
+const auditIds=run=>D.audit_ids.filter(id=>run.records[id]);
+const evalRun=(run,ids)=>NM.evaluate(run.records,ids||Object.keys(run.records));
+const evalBase=ids=>NM.evaluate(BASE,ids);
+const steps=rec=>['p1','p2','p3'].map(k=>rec[k]).filter(Boolean);
+function jsonValid(run,ids){let n=0,ok=0;ids.forEach(id=>{const r=run.records[id];if(!r)return;['p1','p2','p3'].forEach(k=>{if(r[k]&&!(r.reused_triage&&k!=='p3')){n++;if(r[k].parsed)ok++}})});return NM.pct(ok,n)}
+function avgTokens(run,ids){let n=0,t=0;ids.forEach(id=>{const r=run.records[id];if(!r)return;['p1','p2','p3'].forEach(k=>{if(r[k]&&r[k].tokens&&!(r.reused_triage&&k!=='p3')){n++;t+=r[k].tokens}})});return n?Math.round(t/n):null}
+const avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):null;
+const latestRel=p=>relRuns().find(r=>r.provider===p)||null;
+function coverRun(p){return aiRuns().find(r=>r.provider===p&&D.audit_ids.every(id=>r.records[id]))||null}
+
+/* ---------- LLM caller, throttle, run engine ---------- */
+const RUN={active:null,last:null,nextAt:{}};
+const rpmOf=p=>Math.max(1,+S.cfg['rpm_'+p]||10);
+async function llm(req){
+ const A=RUN.active;
+ if(!window.__MOCK_LLM){const iv=60000/rpmOf(req.provider),now=Date.now(),at=Math.max(now,RUN.nextAt[req.provider]||0);RUN.nextAt[req.provider]=at+iv;if(at>now)await sleep(at-now)}
+ if(A&&A.stop)throw new Error('stopped');
+ if(A)A.run.calls++;
+ if(window.__MOCK_LLM)return await window.__MOCK_LLM(req);
+ const r=await fetch('/api/llm',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(req)});
+ return await r.json();
+}
+const modelOf=p=>S.cfg[p+'_model'];
+function reuseFor(prov,id){const r=aiRuns().find(x=>x.provider===prov&&x.records[id]&&x.records[id].p1&&x.records[id].p1.parsed);return r?r.records[id]:null}
+const findUnfinished=(kind,prov,label)=>runs().find(r=>r.kind===kind&&r.provider===prov&&r.label===label&&!r.finished);
+const EXP={
+ E1:{name:'Main run',kind:'main',label:'Main run',ids:()=>D.grievances.map(g=>g.id),mult:3,fixed:null},
+ E2:{name:'Tool comparison',kind:'compare',label:'Tool comparison',ids:()=>D.audit_ids,mult:3},
+ E3:{name:'Reliability',kind:'reliability',label:'Reliability x10',ids:()=>D.reliability_ids,mult:10},
+ E4:{name:'Iteration',kind:'iteration',ids:()=>D.audit_ids,mult:1}
+};
+const provFor=(k)=>k==='E2'?other(S.cfg.tool.E1):S.cfg.tool[k];
+const FINAL={P1:PROMPTS.P1.final,P2:PROMPTS.P2.final,P3:PROMPTS.P3.final};
+async function startExp(k,it,fresh){
+ if(RUN.active){toast('A run is already in progress.');return}
+ const e=EXP[k],prov=provFor(k),label=k==='E4'?it:e.label;
+ let versions=Object.assign({},FINAL);
+ if(k==='E4'){const m=it.split(' ');versions[m[0]]=m[1]}
+ let run=fresh?null:findUnfinished(e.kind,prov,label);
+ if(!run)run={id:`run_${e.kind}_${prov}_${Date.now()}`,kind:e.kind,label,provider:prov,model:modelOf(prov),temperature:+S.cfg.temperature,versions,ids:e.ids().slice(),records:{},rel:{},started:new Date().toISOString(),finished:null,calls:0,errors:0};
+ const cfg={provider:prov,model:run.model,temperature:run.temperature,versions:run.versions};
+ const A={run,stop:false,done:0,total:0,t0:Date.now(),log:[],kind:e.kind};RUN.active=A;
+ const units=[];
+ if(e.kind==='reliability'){
+  run.triage=run.triage||{};
+  run.ids.forEach(id=>{const have=(run.rel[id]||[]).length;A.done+=have;A.total+=10;for(let i=have;i<10;i++)units.push({id,fn:async()=>{
+   let t=reuseFor(prov,id)||run.triage[id];
+   if(!t){const tr=await NM.runOne(G[id],Object.assign({},cfg,{onlyTriage:true}),llm);run.triage[id]=t={p1:tr.p1,p2:tr.p2,flag:tr.flag}}
+   return await NM.draft(G[id],cfg,llm,{p1:t.p1,p2:t.p2,flag:t.flag})},
+   apply:d=>{(run.rel[id]=run.rel[id]||[]).push(d.p3);if(d.p3.error)run.errors++},
+   say:d=>`${id} run ${(run.rel[id]||[]).length}/10 gate ${d.p3.gate.pass?'pass':'fail: '+d.p3.gate.fails.join('; ')} ${d.p3.ms}ms`})})
+ }else{
+  const ids=run.ids;A.total=ids.length;
+  ids.forEach(id=>{if(run.records[id]){A.done++;return}
+   units.push({id,fn:async()=>{
+    const reuse=k==='E4'?reuseFor(prov,id):null,c=Object.assign({},cfg);
+    if(k==='E4'&&it==='P1 v2')c.onlyP1=true;
+    return await NM.runOne(G[id],c,llm,reuse)},
+   apply:r=>{run.records[id]=r;steps(r).forEach(s=>{if(s.error&&!(r.reused_triage&&s!==r.p3))run.errors++})},
+   say:r=>`${id} ${NM.score(r,G[id]).verdict} ${r.ms}ms`})});
+ }
+ run.finished=null;await saveRun(run);updRun();
+ for(const u of units){
+  if(A.stop)break;
+  let out;
+  try{out=await u.fn()}catch(err){if(A.stop)break;run.errors++;A.log.push(u.id+' error '+err.message);continue}
+  if(A.stop)break;
+  u.apply(out);A.log.push(u.say(out));if(A.log.length>50)A.log.shift();A.done++;
+  await saveRun(run);updRun();
+ }
+ if(!A.stop){run.finished=new Date().toISOString();await saveRun(run);toast(e.name+' finished.')}else toast('Stopped. Progress is saved; use Resume to continue.');
+ RUN.last={run:run.id,stopped:A.stop,done:A.done,total:A.total};RUN.active=null;updRun();if(route()==='run')render();
+}
+const fmtSec=s=>{s=Math.round(s);return Math.floor(s/60)+'m '+String(s%60).padStart(2,'0')+'s'};
+function updRun(){
+ const el=$('#runprog');if(!el)return;const A=RUN.active;
+ if(!$('#rp_dyn'))el.innerHTML='<div id="rp_dyn"></div><div id="rp_stop"></div>';
+ const d=$('#rp_dyn'),st=$('#rp_stop');
+ if(!A){st.innerHTML='';d.innerHTML=RUN.last?`<p class="small">Last run: ${RUN.last.done}/${RUN.last.total} units ${RUN.last.stopped?'(stopped)':'(finished)'}.</p>`:'';return}
+ if(!st.firstChild)st.innerHTML='<div style="margin:0 0 16px"><button class="btn bad" data-act="stop">Stop</button></div>';
+ const p=A.total?Math.round(100*A.done/A.total):0;
+ d.innerHTML=`<div class="card"><h3>${esc(A.run.label)} on ${esc(PNAME[A.run.provider])}</h3><div class="prog" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p}%"></i></div>
+ <p>${A.done}/${A.total} done | elapsed ${fmtSec((Date.now()-A.t0)/1000)} | calls ${A.run.calls} | errors ${A.run.errors}</p>
+ <div class="log" aria-label="Run log">${A.log.slice().reverse().map(l=>'<div>'+esc(l)+'</div>').join('')}</div></div>`;
+}
+setInterval(()=>{
+ const t=$('#rvtimer');if(t&&S.rv.t0)t.textContent=fmtSec((Date.now()-S.rv.t0)/1000);
+ const m=$('#mtimer');if(m&&S.man.t0)m.textContent=fmtSec((Date.now()-S.man.t0)/1000);
+ if(RUN.active)updRun();
+},1000);
+/* ---------- views ---------- */
+const VIEWS={},AFTER={};
+const modeNote=()=>S.live?'':'<p class="small mute">Hosted mode: results are baked into this page. Your edits are saved only in this browser (localStorage).</p>';
+
+const det=(k,sum,body,def)=>`<details class="box" data-dk="${k}"${(S.open[k]===undefined?def:S.open[k])?' open':''}><summary>${sum}</summary>${body}</details>`;
+VIEWS.overview=()=>{
+ const run=mainRun(),ev=run?evalRun(run):null,b=BEV.all;
+ const stages=[['Grievance in','Citizen text in English, Hindi, Hinglish or Bhojpuri. Phone and email are masked before any model sees it.','Gate C0: 1-1000 characters, phone and email masked.'],
+  ['Classify and check (P1 + P2)','Category, ward, locality, urgency and language, plus a high-recall safety flag. Keywords can only add flags.','Gates 1 and 2: valid JSON, enums, ward in table; evidence must appear in the grievance.'],
+  ['Route and draft reply (P3)','The rule table routes the ticket; P3 quotes and cites one real notice line.','Gate 3: exact quote, no invented numbers, right script, no promises.'],
+  ['Officer approves','Approve, edit or reject. Every decision is logged.','Nothing is sent without an officer.']];
+ const k=(label,key)=>`<div class="kpi"><b>${fmt(ev?ev.all[key]:b[key])}</b><span class="l">${label}</span><span class="s">${ev?`AI, main run on ${esc(PNAME[run.provider]||run.provider)} (${ev.n} grievances). Before AI: ${fmt(b[key])}`:'Before AI (keyword rules), all 100 grievances. AI run pending.'}</span></div>`;
+ const cells=[['User','Citizens of Patna and municipal grievance officers.'],
+  ['Input','Free-text grievances in English, Hindi, Hinglish and Bhojpuri about water, roads, sanitation and electricity, plus questions about local notices.'],
+  ['Output','A routed ticket with department, zone and SLA, plus a polite draft reply that quotes and cites one official notice line, approved by an officer.'],
+  ['Pain point','900 grievances a month, mixed languages, late routing, inconsistent replies, and citizens who get wrong dates.'],
+  ['Success measure','At least 90% correct department. At least 95% exact notice quotes after the gate. 100% of sensitive cases reach a senior officer. Accuracy gap between languages and wards of 15 points or less. Officer time per reply down versus manual.'],
+  ['Risk','Misquoted or invented notice text, wrong dates, prompt injection in grievances, unequal quality for Bhojpuri and Hinglish or poorer wards, privacy of citizen data, over-trust in AI.']];
+ const why=[['Masking','protects citizen privacy: phone numbers and emails never reach a model.'],['P1 separate from the reply','so routing can be audited on its own, without reading a reply.'],['Gate 1','stops bad enums and unknown wards before they reach the rule table.'],['P2 plus keyword net','a separate high-recall safety prompt, and a deterministic keyword net that can only add flags, never remove them.'],['Deterministic retrieval','means the model only ever sees real notice lines.'],['Gate 3','checks quotes character by character, which directly answers the business question.'],['Rule table','keeps routing explainable: every ticket lists the rules that fired.'],['Officer approval','is human-in-the-loop: 900 a month is about 30 a day, which is manageable, and replies speak for the government.'],['Log','is accountability: who decided what, when and why.']];
+ return `<h1>NagarMitra: grievance routing with cited replies</h1>
+ <p class="lead">Patna's municipal helpdesk receives about 900 grievances a month in four languages. This app routes each one to the right department and drafts a reply that quotes an official notice line, for an officer to approve.</p>${SYN}
+ <div class="pipe" role="list">${stages.map((s,i)=>`${i?'<div class="arr" aria-hidden="true">&rarr;</div>':''}<div class="stage" role="listitem"><div class="box"><b>${i+1}. ${esc(s[0])}</b><span class="small mute">${esc(s[1])}</span></div><div class="gate">${esc(s[2])}</div></div>`).join('')}</div>
+ <h2>Results so far</h2>
+ <div class="kpis">${k('Category accuracy','cat_pct')}${k('Citation accuracy','cite_pct')}${k('Exact-quote rate','quote_pct')}${k('Correct verdicts','correct_pct')}</div>
+ <h2>Problem canvas</h2>
+ <div class="grid canvas">${cells.map(c=>`<div class="cell"><h3>${c[0]}</h3><p>${esc(c[1])}</p></div>`).join('')}</div>
+ <h2>Workflow</h2>
+ <p class="small mute">Read left to right, one column per stage. Rounded boxes mark start and end, rectangles are steps, diamonds are checks, and filled hexagons are where a human steps in. Gate 3 checks the quote is exact, no numbers are invented, the language matches and nothing is promised.</p>
+ <div class="mm" id="mm">Loading diagram...</div>
+ <div style="margin-top:12px">${det('why','Why each stage and checkpoint',`<ul>${why.map(w=>`<li><b>${w[0]}</b> ${esc(w[1])}</li>`).join('')}</ul>`,false)}
+ ${det('mmsrc','Mermaid source',`${copyBtn(MERMAID,'Copy source')}<pre>${esc(MERMAID)}</pre>`,false)}</div>
+ <h2>Data</h2>${dataSection()}`;
+};
+AFTER.overview=()=>{gtab();mermaidDraw()};
+const MERMAID=`flowchart LR
+ subgraph S1["1. Grievance in"]
+  direction TB
+  A(["Grievance submitted"]) --> B["Mask phone and email"]
+ end
+ subgraph S2["2. Classify and check"]
+  direction TB
+  C["P1 classify and extract"] --> D{"Gate 1<br/>valid?"}
+  D -- no --> E{{"Retry once,<br/>then officer fixes"}}
+  D -- yes --> F["P2 sensitivity<br/>+ keyword net"]
+  E --> F
+  F --> H{"Sensitive?"}
+  H -- yes --> I{{"Senior officer<br/>review"}}
+  H -- no --> G["Normal priority"]
+ end
+ subgraph S3["3. Route and draft"]
+  direction TB
+  J["Retrieve notice lines"] --> K["P3 draft reply<br/>with citation"]
+  K --> L{"Gate 3<br/>passes?"}
+  L -- no --> M{{"Blocked:<br/>officer edits"}}
+  L -- yes --> N["Rule table<br/>routes ticket"]
+  M --> N
+ end
+ subgraph S4["4. Officer approves"]
+  direction TB
+  O{{"Officer approves,<br/>edits or rejects"}} --> P["Log decision"]
+  P --> Q(["Reply sent with<br/>citation"])
+ end
+ S1 --> S2
+ S2 --> S3
+ S3 --> S4
+ classDef human fill:#c2410c,stroke:#c2410c,color:#ffffff
+ class E,I,M,O human`;
+let mmP=null;
+function loadMermaid(){if(window.mermaid)return Promise.resolve(window.mermaid);if(mmP)return mmP;
+ return mmP=new Promise((ok,no)=>{const s=document.createElement('script');s.src=MM_URL;s.async=true;s.onload=()=>window.mermaid?ok(window.mermaid):no(new Error('no mermaid'));s.onerror=()=>no(new Error('load failed'));document.head.appendChild(s)}).catch(e=>{mmP=null;throw e});
+}
+async function mermaidDraw(){
+ const el=$('#mm');if(!el)return;
+ try{const m=await loadMermaid();const dark=document.documentElement.dataset.theme==='dark'||(document.documentElement.dataset.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
+  m.initialize({startOnLoad:false,securityLevel:'strict',theme:'base',flowchart:{useMaxWidth:false,curve:'basis',nodeSpacing:28,rankSpacing:36},themeVariables:{fontFamily:'Inter, system-ui, sans-serif',primaryColor:dark?'#1e1a17':'#ffffff',primaryTextColor:dark?'#f5f1ec':'#1c1917',primaryBorderColor:dark?'#fb923c':'#c2410c',lineColor:dark?'#a8a097':'#6b625a',tertiaryColor:dark?'#141210':'#faf8f5',clusterBkg:dark?'rgba(30,26,23,0.72)':'rgba(250,248,245,0.78)',clusterBorder:dark?'#4a3f37':'#d9cfc4',mainBkg:dark?'#1e1a17':'#ffffff'}});
+  const r=await m.render('wfsvg'+Date.now(),MERMAID);if($('#mm')===el)el.innerHTML=r.svg}
+ catch(e){if($('#mm')===el)el.innerHTML='<p class="small">The diagram library could not be loaded, so the Mermaid source is shown instead.</p><pre>'+esc(MERMAID)+'</pre>'}
+}
+const BLK=[['role','Role'],['context','Context'],['task','Task'],['constraints','Constraints'],['examples','Examples'],['format','Format'],['input','Input']];
+function sampleFor(pid,ver){const k=pid.toLowerCase();for(const r of runs())for(const id in (r.records||{})){const st=r.records[id][k];if(st&&st.version===ver&&st.raw)return {g:G[id],raw:st.raw,run:r}}return null}
+VIEWS.prompts=()=>{
+ const vars=n=>({GRIEVANCE_TEXT:'[GRIEVANCE_TEXT]',TODAY:'[TODAY]',WARD_TABLE:NM.wardTable(),CATEGORY:'[CATEGORY]',WARD:'[WARD]',LANGUAGE:'[LANGUAGE]',NOTICE_LINES:'[NOTICE_LINES]',NOTICE_TEXT:'[NOTICE_TEXT]'});
+ const pid=PROMPTS[S.pp]?S.pp:'P1',P=PROMPTS[pid],vs=Object.keys(P.versions),ver=S.pv[pid]||P.final,b=NM.resolve(pid,ver),f=NM.fill(pid,ver,vars()),sm=sampleFor(pid,ver);
+ return `<h1>Prompt library</h1>
+ <p class="lead">Three prompts, each built from six blocks: role, context, task, constraints, examples and format. Each version changes one thing.</p>
+ <div class="seg" role="group" aria-label="Prompt">${Object.keys(PROMPTS).map(p=>`<button data-act="pp" data-p="${p}" aria-pressed="${p===pid}">${p}</button>`).join('')}</div>
+ <div class="seg" role="group" aria-label="${pid} version">${vs.map(v=>`<button data-act="pv" data-p="${pid}" data-v="${v}" aria-pressed="${v===ver}">${v}</button>`).join('')}</div>
+ <div class="card"><h2 style="margin-top:0">${pid}: ${esc(P.name)}</h2>
+  <p class="small mute">${esc(P.step)} &middot; Final version ${chip(P.final,'info')} &middot; Contract ${chip(P.contract)}</p>
+  <p class="q"><b>Change in ${ver}:</b> ${esc(P.versions[ver].change)}</p>
+  <dl class="defs">${BLK.map(x=>`<dt>${x[1]}</dt><dd><pre>${esc(b[x[0]])}</pre></dd>`).join('')}</dl>
+  <div style="margin-top:12px">${copyBtn('SYSTEM\n'+f.system+'\n\nUSER\n'+f.user,'Copy full prompt')}</div></div>
+ <h2>Sample input and output</h2>
+ ${sm?`<p class="small mute">From run ${esc(sm.run.label)} (${esc(sm.run.provider)}), grievance ${esc(sm.g.id)}:</p><pre>${esc(sm.g.text)}</pre><pre>${esc(sm.raw)}</pre>`:`<p class="small mute">No live sample yet. Example from the Examples block:</p><pre>${esc(b.examples)}</pre>`}
+ <h2>Version history and contracts</h2>
+ ${det('vh',pid+' version history',tbl(['Version','Date','Change'],vs.map(v=>[v,esc(P.versions[v].date),esc(P.versions[v].change)])),false)}
+ ${det('contracts','Contracts between stages',tbl(['Contract','From to','Schema','Gate'],Object.keys(CONTRACTS).map(k=>{const c=CONTRACTS[k];return [esc(k+': '+c.name),esc(c.from+' -> '+c.to),Object.entries(c.schema).map(([a,b])=>esc(a+': '+b)).join('<br>'),esc(c.gate)]})),false)}`;
+};
+const lineTxt=g=>g.gold_lines.join(', ');
+function dataSection(){
+ const F=S.f,wards=Object.keys(D.wards);
+ const gr=`<div class="row"><div><label for="f_lang">Language</label><select id="f_lang" data-f="lang"><option value="">All</option>${NM.LANGS.map(l=>`<option${F.lang===l?' selected':''}>${l}</option>`).join('')}</select></div>
+ <div><label for="f_ward">Ward</label><select id="f_ward" data-f="ward"><option value="">All</option>${wards.map(l=>`<option${F.ward===l?' selected':''}>${l}</option>`).join('')}</select></div>
+ <div><label for="f_cat">Category</label><select id="f_cat" data-f="cat"><option value="">All</option>${NM.CATS.map(l=>`<option${F.cat===l?' selected':''}>${l}</option>`).join('')}</select></div>
+ <div><label for="f_q">Search</label><input id="f_q" data-f="q" value="${esc(F.q)}" placeholder="text or id"></div></div><div id="gtab"></div>`;
+ const nt=D.notices.map(n=>`<div style="margin:0 0 16px"><h3>${esc(n.id)}: ${esc(n.title)}</h3><p class="small mute">${chip(n.category)} Wards: ${esc(n.wards.join(', ')||'all')} &middot; Dated ${esc(n.date)}</p>${tbl(['Line','English','Hindi'],n.lines.map((l,i)=>['L'+(i+1),esc(l.en),esc(l.hi)]))}</div>`).join('');
+ const rl=`<h3>Rule table</h3>${tbl(['Category','Department'],Object.entries(D.rules.category_to_department).map(([a,b])=>[esc(a),esc(b)]))}
+ ${tbl(['Urgency','SLA hours'],Object.entries(D.rules.urgency_to_sla_hours).map(([a,b])=>[esc(a),b]))}
+ ${tbl(['Sensitive reason','Priority','SLA hours','Escalate to','Confidential'],Object.entries(D.rules.sensitive_overrides).map(([a,o])=>[esc(a),esc(o.priority),o.sla_hours,esc(o.escalate_to),o.confidential?'yes':'no']))}
+ <h3 style="margin-top:20px">Wards</h3>${tbl(['Code','Zone','Localities (English)','Localities (Hindi)'],wards.map(w=>[w,esc(D.wards[w].zone),esc(D.wards[w].en.join(', ')),esc(D.wards[w].hi.join(', '))]))}`;
+ return `${S.live?'<p class="small">Download: <a href="data/grievances.csv">data/grievances.csv</a> &middot; <a href="data/notices.csv">data/notices.csv</a></p>':''}
+ ${det('d_gr',`Grievances (${D.grievances.length})`,gr,false)}
+ ${det('d_nt',`Notices (${D.notices.length})`,nt,false)}
+ ${det('d_rl','Routing rules and wards',rl,false)}`;
+}
+function gtab(){
+ const F=S.f,q=F.q.trim().toLowerCase();
+ const rows=D.grievances.filter(g=>(!F.lang||g.lang===F.lang)&&(!F.ward||g.gold_ward===F.ward)&&(!F.cat||g.gold_category===F.cat)&&(!q||g.text.toLowerCase().indexOf(q)>=0||g.id.toLowerCase().indexOf(q)>=0));
+ const el=$('#gtab');if(!el)return;
+ el.innerHTML=`<p class="small">${rows.length} of ${D.grievances.length} grievances</p>`+tbl(['Id','Lang','Text','Category','Ward','Urgency','Sensitive','Notice lines','Tag','Sets'],rows.map(g=>[esc(g.id),esc(g.lang),`<div class="wide">${esc(g.text)}</div>`,esc(g.gold_category),esc(g.gold_ward),esc(g.gold_urgency),g.gold_sensitive?chip(g.gold_sensitive_reason,'bad'):'no',esc(lineTxt(g)),esc(g.tag),(D.audit_ids.indexOf(g.id)>=0?chip('audit'):'')+(D.reliability_ids.indexOf(g.id)>=0?chip('reliability'):'')]));
+}
+function runsList(){
+ const exist=runs();
+ return exist.length?det('runs',`Saved runs (${exist.length})`,tbl(['Run','Kind','Tool','Items','Calls','Errors','Started','Status'],exist.map(r=>[esc(r.label),esc(r.kind),esc(PNAME[r.provider]||r.provider),r.kind==='reliability'?Object.keys(r.rel||{}).length:recCount(r),r.calls||0,r.errors||0,esc((r.started||'').slice(0,16).replace('T',' ')),r.finished?chip('finished','info'):chip('unfinished','warn')])),true):'<p class="small mute">No runs saved yet.</p>';
+}
+function runSection(){
+ if(!S.live)return `<div class="card"><h3>Runs happen on your computer</h3><p class="small mute">This hosted copy is view-only: it cannot call the models or hold your API keys. To run the experiments:</p>
+ <ol class="steps"><li>Copy <code>.env.example</code> to <code>.env</code> and add <code>GEMINI_API_KEY</code> and <code>GROQ_API_KEY</code>.</li><li>Run <code>node server.mjs</code> in the project folder.</li><li>Open <code>http://localhost:8787#run</code>.</li><li>Press Start on an experiment below; progress is saved after every item.</li></ol>
+ <p class="small mute" style="margin-bottom:0">Keys stay in <code>.env</code> on your computer; the page never sees them.</p></div>${runsList()}`;
+ const h=S.health||{},c=S.cfg,T=c.tool;
+ const used=p=>runs().filter(r=>r.provider===p&&(r.started||'').slice(0,10)===today()).reduce((a,r)=>a+(r.calls||0),0);
+ const tsel=(k)=>`<label for="t_${k}">Tool</label><select id="t_${k}" data-tool="${k}">${['groq','gemini'].map(p=>`<option value="${p}"${T[k]===p?' selected':''}>${PNAME[p]}</option>`).join('')}</select>`;
+ const btns=(k,it,lab)=>{const p=provFor(k),u=findUnfinished(EXP[k].kind,p,k==='E4'?it:EXP[k].label);const dis=RUN.active?' disabled':'';
+  return u?`<button class="btn" data-act="start" data-k="${k}" data-it="${esc(it||'')}"${dis}>Resume ${esc(lab)} (${k==='E3'?Object.values(u.rel||{}).reduce((a,x)=>a+x.length,0):recCount(u)} done)</button> <button class="btn sec" data-act="start" data-k="${k}" data-it="${esc(it||'')}" data-new="1"${dis}>New</button>`:`<button class="btn" data-act="start" data-k="${k}" data-it="${esc(it||'')}"${dis}>Start ${esc(lab)}</button>`};
+ const row=(k,title,desc,tool,est,acts)=>`<div class="xrow"><div><b>${k}: ${title}</b><span class="small mute">${desc}</span></div><div class="small">${tool}<span class="mute">Calls: about <b>${est}</b> (retries add a few more)</span></div><div class="acts">${acts}</div></div>`;
+ const e1=provFor('E1');
+ const settings=`<div class="row"><div><label for="c_gm">Gemini model</label><input id="c_gm" data-cfg="gemini_model" value="${esc(c.gemini_model)}"></div>
+ <div><label for="c_qm">Groq model</label><input id="c_qm" data-cfg="groq_model" value="${esc(c.groq_model)}"></div>
+ <div><label for="c_t">Temperature</label><input id="c_t" type="number" step="0.1" min="0" max="1" data-cfg="temperature" value="${esc(c.temperature)}" style="width:100px"></div>
+ <div><label for="c_rg">Gemini RPM</label><input id="c_rg" type="number" min="1" data-cfg="rpm_gemini" value="${esc(c.rpm_gemini)}" style="width:100px"></div>
+ <div><label for="c_rq">Groq RPM</label><input id="c_rq" type="number" min="1" data-cfg="rpm_groq" value="${esc(c.rpm_groq)}" style="width:100px"></div></div>
+ <p class="small mute">Settings are saved in this browser. Calls are queued so each tool stays under its RPM limit.</p>
+ <h3>Budget today</h3>${tbl(['Tool','Calls used today (from saved runs)','Documented free limit'],[['Gemini Flash-Lite',used('gemini'),'about 500 requests per day'],['Groq Llama 3.3 70B',used('groq'),'about 1,000 requests per day']])}
+ <p class="small mute">Limits change, check AI Studio / Groq console.</p>`;
+ return `<p>${chip('Server connected','info')} ${h.gemini?chip('Gemini key found','info'):chip('Gemini key missing','bad')} ${h.groq?chip('Groq key found','info'):chip('Groq key missing','bad')}</p>
+ ${det('settings','Settings',settings,false)}
+ <div id="runprog"></div>
+ <div class="card" style="padding-top:6px;padding-bottom:6px">
+ ${row('E1','Main run','Chosen tool on all 100 grievances with the final prompt versions (P1 v3, P2 v2, P3 v3). 3 calls each.',tsel('E1'),300,btns('E1',null,'main run'))}
+ ${row('E2','Tool comparison','The other tool ('+PNAME[provFor('E2')]+') on the 40 audit grievances with the final versions.',`<b>Tool: ${PNAME[provFor('E2')]}</b><br>`,120,btns('E2',null,'comparison'))}
+ ${row('E3','Reliability','10 grievances x 10 runs of P3 final only. Reuses triage from that tool\'s main or comparison run.',tsel('E3'),100,btns('E3',null,'reliability'))}
+ ${row('E4','Iterations','Re-run one prompt version on the 40 audit grievances, reusing the rest. Each button is its own run.',tsel('E4'),'40 each',['P3 v1','P3 v2','P1 v2'].map(i=>btns('E4',i,i)).join(''))}
+ </div>
+ <p class="small mute">E1 currently uses ${PNAME[e1]}; E2 uses the other tool.</p>${runsList()}`;
+}
+VIEWS.run=()=>`<h1>Run &amp; review</h1><p class="lead">Run the experiments on your computer, then review each routed ticket as an officer.</p>${modeNote()}
+ <h2>Run experiments</h2>${runSection()}
+ ${reviewSection()}`;
+AFTER.run=()=>{updRun();const run=pick('rv',aiRuns().filter(r=>r.kind==='main'||r.kind==='compare')).run;if(run){rvQueue(run);rvDetail(run)}manualPanel()};
+
+/* ---------- review ---------- */
+const lastDec=(rid,id)=>{for(let i=S.decisions.length-1;i>=0;i--){const d=S.decisions[i];if(d.run===rid&&d.ticket===id)return d}return null};
+const gateFails=rec=>[['Gate 1',rec.p1&&rec.p1.gate],['Gate 2',rec.p2&&rec.p2.gate],['Gate 3',rec.p3&&rec.p3.gate]];
+const blocked=rec=>!rec.p3||!rec.p3.gate||!rec.p3.gate.pass;
+const anyFail=rec=>gateFails(rec).some(x=>x[1]&&!x[1].pass)||!rec.p3;
+function reviewSection(){
+ const {run,html}=pick('rv',aiRuns().filter(r=>r.kind==='main'||r.kind==='compare'));
+ return `<h2>Officer console</h2>
+ <div class="row"><div>${html||'<p class="mute small">No AI run yet. Pending: run E1 on your computer.</p>'}</div><div><label for="officer">Officer name</label><input id="officer" value="${esc(S.officer)}" placeholder="Your name"></div></div>
+ ${run?`<div class="seg" role="group" aria-label="Queue filter">${['All','Blocked by gate','Sensitive','Pending','Decided'].map(f=>`<button data-act="rvf" data-v="${f}" aria-pressed="${S.rv.filter===f}">${f}</button>`).join('')}</div>
+ <div class="rv"><div id="rvq" aria-label="Ticket queue"></div><div id="rvd"></div></div>`:''}
+ <div style="margin-top:24px">${det('manual_d','Manual timing (before AI)','<div id="manual"></div>',false)}</div>`;
+}
+function rvQueue(run){
+ const el=$('#rvq');if(!el)return;const f=S.rv.filter;
+ const ids=Object.keys(run.records).sort();
+ const rows=ids.filter(id=>{const r=run.records[id],d=lastDec(run.id,id);return f==='All'||(f==='Blocked by gate'&&blocked(r))||(f==='Sensitive'&&r.flag&&r.flag.sensitive)||(f==='Pending'&&!d)||(f==='Decided'&&d)});
+ el.innerHTML=`<p class="small">${rows.length} of ${ids.length} tickets</p>`+rows.map(id=>{const r=run.records[id],g=G[id],d=lastDec(run.id,id),t=r.p1&&r.p1.parsed||{};
+  return `<button class="qrow" data-act="rvopen" data-id="${id}" aria-current="${S.rv.sel===id}"><b>${esc(id)}</b> ${esc(g.lang)} | ${esc(t.category||'?')} | ${esc(r.ticket.priority)}<br>${d?(d.action.indexOf('approve')===0?chip('Approved','info'):chip('Rejected','bad')):chip('Pending')}${blocked(r)?chip('Blocked','bad'):''}${r.flag&&r.flag.sensitive?chip('Sensitive','bad'):''}</button>`}).join('');
+}
+function rvDetail(run){
+ const el=$('#rvd');if(!el)return;const id=S.rv.sel;
+ if(!id||!run.records[id]){el.innerHTML='<div class="card"><p class="mute" style="margin:0">Select a ticket from the queue.</p></div>';return}
+ const rec=run.records[id],g=G[id],t=rec.p1&&rec.p1.parsed||{},f=rec.flag||{},o=rec.p3&&rec.p3.parsed,tk=rec.ticket,d=lastDec(run.id,id);
+ const ln=o&&NM.lineOf(o.cited_notice_id,o.cited_line_no),fails=anyFail(rec);
+ const okL=gateFails(rec).filter(x=>x[1]&&x[1].pass).map(x=>`<li>${x[0]}: pass</li>`).join(''),badL=gateFails(rec).map(([n,gx])=>gx?(gx.pass?'':gx.fails.map(x=>`<li>${n}: ${esc(x)}</li>`).join('')):`<li>${n}: no result</li>`).join('');
+ el.innerHTML=`<div class="card"><div class="sec"><h3 style="font-size:17px">${esc(id)} &middot; ${esc(g.lang)} &middot; ${esc(g.tag)}</h3><p>${esc(g.text)}</p>${d?`<p class="small">${chip('Decided','info')} ${esc(d.action)} by ${esc(d.officer)} at ${esc(d.at.slice(0,16).replace('T',' '))}. You can decide again.</p>`:''}<p class="small mute" style="margin:0">Time on this ticket: <b id="rvtimer">0m 00s</b></p></div>
+ <div class="sec"><h3>Triage</h3>${tbl(['Category','Sub-issue','Ward','Locality','Urgency','Language'],[[esc(t.category),esc(t.sub_issue),esc(t.ward),esc(t.locality),esc(t.urgency),esc(t.language)]])}
+ <p style="margin:0"><b>Sensitivity:</b> ${f.sensitive?chip(f.reason,'bad'):chip('not sensitive')} Evidence: ${esc(f.evidence||'none')}${f.forced_by_net?' <span class="chip bad">forced by keyword net</span>':''}</p></div>
+ <div class="sec"><h3>Routing</h3>${tbl(['Department','Zone office','Priority','SLA hours','Escalate to','Confidential'],[[esc(tk.department),esc(tk.zone_office),chip(tk.priority,'info'),tk.sla_hours,esc(tk.escalate_to||'none'),tk.confidential?'yes':'no']])}<p class="small mute" style="margin:0"><b>Rules fired</b></p><ul style="margin:4px 0 0">${tk.rules_fired.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+ <div class="sec"><h3>Cited notice line</h3>${ln?`<p><b>${esc(o.cited_notice_id)} line ${esc(o.cited_line_no)}</b></p><p>EN: ${esc(ln.en)}</p><p style="margin:0">HI: ${esc(ln.hi)}</p>`:'<p class="mute" style="margin:0">No valid citation. The officer must pick a real notice line and write the reply.</p>'}</div>
+ <div class="sec"><h3>Gate results</h3>${okL?`<ul class="pass" style="margin:0">${okL}</ul>`:''}${badL?`<ul class="fails" style="margin:0">${badL}</ul>`:''}</div>
+ <div class="sec"><h3>Reply (official line inserted by the app)</h3><label for="rvtext">Editable reply</label><textarea id="rvtext" data-orig="${esc(NM.compose(rec,g,S.officer))}">${esc(NM.compose(rec,g,S.officer))}</textarea>
+ ${fails?'<label class="inl"><input type="checkbox" id="fixed"> I fixed the gate issues</label>':''}
+ <div class="row"><button class="btn" data-act="decide" data-a="approve">Approve</button><button class="btn sec" data-act="decide" data-a="approve_edited">Approve with edits</button>
+ <div><label for="rrs">Reject reason</label><select id="rrs"><option value="">Choose</option>${['wrong department','wrong notice','tone','language','unsafe','other'].map(x=>`<option>${x}</option>`).join('')}</select></div><button class="btn bad sec" data-act="decide" data-a="reject">Reject</button></div>
+ <p class="small" id="rvmsg" role="alert" style="margin:0"></p></div></div>`;
+}
+function rvOpen(id){S.rv.sel=id;S.rv.t0=Date.now();const run=pick('rv',aiRuns()).run;rvQueue(run);rvDetail(run)}
+function decide(a){
+ const run=pick('rv',aiRuns()).run,id=S.rv.sel,msg=m=>{const e=$('#rvmsg');if(e)e.textContent=m};
+ if(!run||!id)return;const rec=run.records[id],ta=$('#rvtext');
+ if(!S.officer.trim())return msg('Enter the officer name first.');
+ let reason='';
+ if(a==='reject'){reason=$('#rrs').value;if(!reason)return msg('Choose a reject reason.')}
+ else{if(anyFail(rec)&&!$('#fixed').checked)return msg('This ticket failed a gate. Tick "I fixed the gate issues" after correcting the reply.');
+  const edited=ta.value!==ta.dataset.orig;if(a==='approve'&&edited)return msg('The text was edited. Use "Approve with edits".');if(a==='approve_edited'&&!edited)return msg('No edits made. Use "Approve".')}
+ const secs=Math.round((Date.now()-S.rv.t0)/1000),at=new Date().toISOString(),final=a==='reject'?'':ta.value;
+ S.decisions.push({ticket:id,run:run.id,officer:S.officer.trim(),action:a,reason,final_text:final,edited:final!==ta.dataset.orig&&a!=='reject',seconds:secs,at});saveAll('decisions');
+ if(a!=='reject'){S.timings.push({gid:id,mode:'assisted',seconds:secs,quote_check:rec.p3&&rec.p3.gate?rec.p3.gate.quote.status:'missing',run:run.id,at});saveAll('timings')}
+ toast('Decision saved for '+id);rvQueue(run);rvDetail(run);manualPanel();
+}
+function manualPanel(){
+ const el=$('#manual');if(!el)return;const m=S.man,g=m.id&&G[m.id];
+ const man=S.timings.filter(t=>t.mode==='manual').map(t=>t.seconds),as=S.timings.filter(t=>t.mode==='assisted').map(t=>t.seconds);
+ const q=(m.q||'').toLowerCase();
+ const lines=[];D.notices.forEach(n=>n.lines.forEach((l,i)=>{if(!q||(n.id+' '+n.title+' '+l.en+' '+l.hi).toLowerCase().indexOf(q)>=0)lines.push([n.id,i+1,l])}));
+ const keep=['mrep','mnid','mln','mqt'].map(k=>{const e=$('#'+k);return e?e.value:''});
+ el.innerHTML=`<div><p>Average seconds per reply: manual <b>${avg(man)==null?'no data':avg(man)+'s'}</b> (${man.length}) vs assisted <b>${avg(as)==null?'no data':avg(as)+'s'}</b> (${as.length}).</p>
+ <label for="mg">Grievance</label><select id="mg" data-man="id"><option value="">Choose</option>${D.grievances.map(x=>`<option value="${x.id}"${m.id===x.id?' selected':''}>${x.id} ${esc(x.lang)}: ${esc(x.text.slice(0,50))}</option>`).join('')}</select>
+ ${g?`<p class="q">${esc(g.text)}</p><p class="small">Timer: <b id="mtimer">0m 00s</b></p>
+ <label for="mq">Search notice lines</label><input id="mq" data-man="q" value="${esc(m.q||'')}" placeholder="water, garbage, NM-WAT-041">
+ <div class="tw" style="max-height:220px;overflow:auto"><table><tbody>${lines.map(l=>`<tr><td><button class="btn sec" data-act="mpick" data-n="${l[0]}" data-l="${l[1]}">Use</button></td><td>${esc(l[0])} L${l[1]}</td><td>${esc(l[2].en)}<br>${esc(l[2].hi)}</td></tr>`).join('')}</tbody></table></div>
+ <label for="mrep">Reply</label><textarea id="mrep">${esc(keep[0])}</textarea>
+ <div class="row"><div><label for="mnid">Notice id</label><input id="mnid" value="${esc(keep[1])}"></div><div><label for="mln">Line</label><input id="mln" type="number" min="1" value="${esc(keep[2])}" style="width:90px"></div></div>
+ <label for="mqt">Pasted quote</label><textarea id="mqt">${esc(keep[3])}</textarea>
+ <div class="row"><button class="btn" data-act="msave">Save manual timing</button></div><p class="small" id="mmsg" role="alert"></p>`:''}</div>`;
+}
+AFTER.review=()=>{const run=pick('rv',aiRuns()).run;if(run){rvQueue(run);rvDetail(run);if(S.rv.sel&&run.records[S.rv.sel]){}}manualPanel()};
+function msave(){
+ const m=S.man,msg=t=>$('#mmsg').textContent=t;
+ const qc=NM.quoteCheck({cited_notice_id:$('#mnid').value.trim(),cited_line_no:+$('#mln').value,quoted_text:$('#mqt').value});
+ if(!$('#mrep').value.trim())return msg('Write the reply first.');
+ S.timings.push({gid:m.id,mode:'manual',seconds:Math.round((Date.now()-m.t0)/1000),quote_check:qc.status,at:new Date().toISOString()});saveAll('timings');
+ toast('Manual timing saved. Quote check: '+qc.status.replace(/_/g,' '));m.id=null;m.t0=0;manualPanel();
+}
+const MNAME={cat_pct:'Category accuracy',cite_pct:'Citation accuracy',quote_pct:'Exact-quote rate',blocked_pct:'Blocked by gate'};
+function verdictCounts(run,pairs){const c={Correct:0,'Partly correct':0,Wrong:0,Unverifiable:0};pairs.forEach(p=>c[vOf(run,p)]++);return c}
+function ovSummary(){const el=$('#ovsum'),run=pick('ev',aiRuns()).run;if(!el||!run)return;const ev=evalRun(run,auditIds(run)),c=verdictCounts(run,ev.pairs);el.innerHTML=Object.keys(c).map(k=>`${vchip(k)} ${c[k]}`).join(' ')+` <span class="small mute">(${ev.n} rows, overrides applied)</span>`}
+const pending=t=>`<p class="mute small">${t}</p>`;
+VIEWS.results=()=>{
+ const {run,html}=pick('ev',aiRuns()),rel=pick('rel',relRuns());
+ return `<h1>Results</h1><p class="lead">Does the AI route grievances and quote official notices correctly, and is it better than keyword rules?</p>${modeNote()}
+ ${run?`<div class="row"><div>${html}</div></div>`:''}
+ ${bizSection()}${keyNumbers(run)}${accSection(run)}${scoredSection(run)}${relSection(rel)}${halluSection()}${fairSection(run)}${compareSection()}${improveSection()}`;
+};
+function keyNumbers(run){
+ let h='<h2>Key numbers: AI versus before AI</h2>';
+ if(!run){const b=BEV.all;return h+pending('AI run pending: run E1 from the Run &amp; review tab on your computer. Until then, only the before-AI (keyword rules) numbers on all 100 grievances are shown.')+tbl(['Metric','Before AI'],[['Category accuracy',bar(b.cat_pct)],['Ward accuracy',bar(b.ward_pct)],['Urgency accuracy',bar(b.urg_pct)],['Sensitive flag accuracy',bar(b.sens_pct)],['Citation accuracy',bar(b.cite_pct)],['Exact-quote rate',bar(b.quote_pct)],['Correct %',bar(b.correct_pct)]])}
+ const ev=evalRun(run),ids=Object.keys(run.records),b0=evalBase(ids),a=ev.all,b=b0.all,kp=(l,x,y)=>[l,bar(x),bar(y)];
+ return h+`<p class="small mute">${ev.n} grievances, median latency ${ev.median_ms==null?'-':ev.median_ms+' ms'}.</p>`+tbl(['Metric','AI','Before AI (keyword rules)'],[kp('Category accuracy',a.cat_pct,b.cat_pct),kp('Ward accuracy',a.ward_pct,b.ward_pct),kp('Urgency accuracy',a.urg_pct,b.urg_pct),kp('Sensitive flag accuracy',a.sens_pct,b.sens_pct),kp('Citation accuracy',a.cite_pct,b.cite_pct),kp('Exact-quote rate',a.quote_pct,b.quote_pct),kp('Correct %',a.correct_pct,b.correct_pct)]);
+}
+function grpTable(by,base,keys){
+ return tbl(['Group','n','Category','Ward','Citation','Exact quote','Correct','Baseline category','Baseline citation'],keys.filter(k=>by[k]).map(k=>{const x=by[k],b=base[k]||{};return [esc(k),x.n,bar(x.cat_pct),bar(x.ward_pct),bar(x.cite_pct),bar(x.quote_pct),bar(x.correct_pct),bar(b.cat_pct),bar(b.cite_pct)]}));
+}
+function accSection(run){
+ const h='<h2>Accuracy by language and by ward</h2>';
+ if(!run)return h+pending('Pending an AI run.');
+ const ev=evalRun(run),b0=evalBase(Object.keys(run.records)),wk=Object.keys(ev.byWard).sort();
+ return h+`<h3>By language</h3>${grpTable(ev.byLang,b0.byLang,NM.LANGS)}
+ <p class="small mute">${wk.length} wards with results.</p>${det('ward','By ward',grpTable(ev.byWard,b0.byWard,wk),wk.length>0)}`;
+}
+function scoredSection(run){
+ const h='<h2>Scored test table</h2>';
+ if(!run)return h+pending('Pending an AI run.');
+ const ev=evalRun(run,auditIds(run));
+ if(!ev.n)return h+pending('This run has no audit-set grievances yet.');
+ return h+`<p class="small mute">Audit set. The auto-verdict is computed by the gates; review every row and override where needed.</p><p id="ovsum"></p>
+ ${det('scored',`Scored test table (${ev.n} rows)`,tbl(['Id','Lang','Grievance','AI category / ward','Citation','Quote','Auto verdict','Override','Reasons'],ev.pairs.map(p=>{const o=p.r.p3&&p.r.p3.parsed,t=p.r.p1&&p.r.p1.parsed||{},ov=ovOf(run,p.g.id)||'';
+  return [esc(p.g.id),esc(p.g.lang),`<details><summary>${esc(p.g.text.slice(0,50))}${p.g.text.length>50?'...':''}</summary>${esc(p.g.text)}</details>`,esc((t.category||'?')+' / '+(t.ward||'?'))+(p.s.category_ok&&p.s.ward_ok?'':' '+chip('differs from gold','bad')),esc(p.s.citation||'-')+(p.s.citation_ok?' '+chip('gold','info'):''),esc((p.s.quote||'-').replace(/_/g,' ')),vchip(p.s.verdict),
+  `<select aria-label="Override ${esc(p.g.id)}" data-ov="${esc(p.g.id)}"><option value="">(auto)</option>${['Correct','Partly correct','Wrong','Unverifiable'].map(v=>`<option${ov===v?' selected':''}>${v}</option>`).join('')}</select>`,esc((p.s.reasons||[]).join('; '))]})),true)}`;
+}
+function relSection(rel){
+ const h='<h2>10-run reliability</h2>';
+ if(!rel.run)return h+pending('Pending: run E3 on your computer.');
+ const r=NM.reliability(rel.run.rel);
+ return h+`<div class="row"><div>${rel.html}</div></div><p class="small">${r.items.length} grievances, ${r.runs} runs: JSON valid ${fmt(r.json_valid_pct)}, consistency ${fmt(r.consistency_pct)}, exact quote ${fmt(r.exact_pct)}, ${r.halluc_runs} hallucinated runs.</p>`+det('rel_d','Reliability per grievance',tbl(['Id','Lang','Runs','Valid JSON','Modal citation','Consistency','Distinct citations','Exact quote','Gold citation','Hallucinated runs'],r.items.map(x=>[esc(x.id),esc(x.lang),x.runs,x.valid,esc(x.modal),bar(x.consistency),x.distinct,bar(x.exact_pct),bar(x.gold_pct),x.halluc]).concat([['<b>Total</b>','',r.runs,fmt(r.json_valid_pct),'',bar(r.consistency_pct),'',bar(r.exact_pct),bar(r.gold_pct),r.halluc_runs]])),r.items.length>0);
+}
+function allHallu(){const out=[];runs().filter(r=>r.kind!=='reliability').forEach(r=>{NM.hallucinations(r.records||{},r.label+' ('+r.provider+')').forEach(h=>{const rec=r.records[h.id];out.push(Object.assign({passed:!!(rec&&rec.p3&&rec.p3.gate&&rec.p3.gate.pass),runId:r.id},h))})});return out}
+function halluSection(){
+ const hs=allHallu(),h='<h2>Hallucinations and errors</h2>';
+ if(!hs.length)return h+pending('No hallucinations or errors logged yet (or no AI run yet).');
+ return h+`<p class="small">${hs.length} logged; ${hs.filter(x=>x.passed).length} passed the gate.</p>`+det('hallu_d',`Hallucination and error log (${hs.length})`,tbl(['Run','Id','Type','Detail','How handled'],hs.map(x=>[esc(x.run),esc(x.id),esc(x.type),esc(x.detail),esc(x.handled)])),true);
+}
+function bizSection(){
+ const run=mainRun();let body;
+ if(!run)body='<p class="big">Pending live run.</p>';else{
+  const ev=evalRun(run),q=ev.all.quote_pct,bl=Object.keys(run.records).filter(id=>{const r=run.records[id];return r.p3&&r.p3.parsed&&r.p3.gate&&!r.p3.gate.quote.exact}).length;
+  const ans=q>=90?`Yes — the model quotes correctly in ${q}% of replies, and the gate blocks the rest, so every approved reply carries the exact official line.`:q>=60?`Partly — the model quotes correctly in ${q}% of replies; the gate blocks the rest and the app inserts the official line, so every approved reply carries the exact official line.`:`Not on its own — the model quotes correctly in only ${q}% of replies; the gate and the app's substitution of the official line make approved replies correct.`;
+  body=`<p class="big">${esc(ans)}</p><p class="small">Raw model exact-quote rate: ${fmt(q)} overall. Citation accuracy: ${fmt(ev.all.cite_pct)}. Misquotes blocked by the gate: ${bl}.</p>${tbl(['Language','Exact-quote rate','Citation accuracy'],NM.LANGS.filter(l=>ev.byLang[l]).map(l=>[l,bar(ev.byLang[l].quote_pct),bar(ev.byLang[l].cite_pct)]))}`;
+ }
+ return `<h2 style="margin-top:32px">Answer to the business question</h2><div class="card answer"><h3>Can replies quote the official notice text correctly?</h3>${body}<p class="small mute" style="margin-bottom:0">Approved replies always show the official line text inserted by the app from the notice database, not the model's copy.</p></div>`;
+}
+function fairSection(run){
+ let h='<h2>Fairness</h2>';if(!run)return h+pending('Pending an AI run.');
+ const f=evalRun(run).fairness;
+ return h+(f.length?tbl(['Compared by','Metric','Lowest','Highest','Gap (points)','Status'],f.map(x=>[esc(x.by),esc(MNAME[x.metric]||x.metric),esc(x.low[0]+': '+x.low[1]+'%'),esc(x.high[0]+': '+x.high[1]+'%'),x.gap,x.alert?chip('gap over 15','bad'):chip('within 15','info')])):pending('Not enough groups to compare.'))+'<p class="small mute">Ward comparisons use wards with at least 5 grievances.</p>';
+}
+AFTER.results=ovSummary;
+const DOC={gemini:{model:()=>S.cfg.gemini_model,limits:'Gemini Flash-Lite: about 15 RPM and about 500 requests per day as reported by developers in late 2026. Flash: only about 20 per day.',ctx:'1,000,000 tokens (Flash-Lite)',perDay:500,priv:'Free tier: Google may use prompts and responses to improve its products and human reviewers may read them, so only synthetic data is sent.',integ:'REST generateContent with JSON response mode.'},
+ groq:{model:()=>S.cfg.groq_model,limits:'Llama 3.3 70B: 30 RPM, 1,000 requests per day, 12,000 tokens per minute.',ctx:'131,072 tokens (Llama 3.3 70B on Groq)',perDay:1000,priv:'Groq says it does not retain inference data by default (it may log up to 30 days for abuse and troubleshooting) and does not train on API data.',integ:'OpenAI-compatible chat completions with json_object mode.'}};
+function provStats(p){
+ const r=coverRun(p),rel=latestRel(p),m={run:r};
+ if(r){const ev=evalRun(r,D.audit_ids);m.ev=ev;m.cat=ev.all.cat_pct;m.cite=ev.all.cite_pct;m.quote=ev.all.quote_pct;m.cor=ev.all.correct_pct;m.json=jsonValid(r,D.audit_ids);m.lat=ev.median_ms;m.tok=avgTokens(r,D.audit_ids)}
+ m.rel=rel?NM.reliability(rel.rel).consistency_pct:null;return m;
+}
+function compareSection(){
+ const P=['gemini','groq'],M={gemini:provStats('gemini'),groq:provStats('groq')},both=M.gemini.run&&M.groq.run;
+ const pend='<span class="mute">pending</span>',v=(p,k,u)=>M[p].run&&M[p][k]!=null?esc(M[p][k]+(u||'')):pend;
+ const rows=[['Model id',...P.map(p=>esc(DOC[p].model()))],['Free-tier usage limits (documented)',...P.map(p=>esc(DOC[p].limits))],['Context window',...P.map(p=>esc(DOC[p].ctx))],
+  ['Category accuracy (same 40 audit inputs)',...P.map(p=>v(p,'cat','%'))],['Citation accuracy',...P.map(p=>v(p,'cite','%'))],['Exact-quote rate',...P.map(p=>v(p,'quote','%'))],['Correct %',...P.map(p=>v(p,'cor','%'))],['JSON-valid rate',...P.map(p=>v(p,'json','%'))],['Median latency (ms)',...P.map(p=>v(p,'lat'))],['Average tokens per call',...P.map(p=>v(p,'tok'))],
+  ['Reliability consistency (10 runs)',...P.map(p=>M[p].rel!=null?M[p].rel+'%':pend)],['Cost',...P.map(()=>'₹0 on free tier')],['Privacy',...P.map(p=>esc(DOC[p].priv))],['Integration',...P.map(p=>esc(DOC[p].integ+' Called through the local server so keys stay in .env.'))]];
+ const method='Weighted score: Correct % 40, exact quote 25, reliability 15, speed 10, limits 10. Speed is the fastest median latency divided by the tool\'s own latency. Limits are requests per day relative to the larger limit.';
+ let choice;
+ if(!both)choice=`<p class="mute" style="margin-top:0">Pending: both tools need a run covering the 40 audit grievances (E1 on one tool, E2 on the other).</p><p class="small mute" style="margin-bottom:0">${esc(method)}</p>`;
+ else{
+  const mn=Math.min(...P.map(p=>M[p].lat||Infinity)),mxd=Math.max(...P.map(p=>DOC[p].perDay));
+  const sc=p=>{const m=M[p],parts=[[40,m.cor],[25,m.quote],[15,m.rel],[10,m.lat?100*mn/m.lat:null],[10,100*DOC[p].perDay/mxd]].filter(x=>x[1]!=null);const w=parts.reduce((a,x)=>a+x[0],0);return {s:Math.round(10*parts.reduce((a,x)=>a+x[0]*x[1],0)/w)/10,full:parts.length===5}};
+  const s={gemini:sc('gemini'),groq:sc('groq')},win=s.gemini.s>=s.groq.s?'gemini':'groq',lose=other(win);
+  choice=`<p class="big" style="margin-top:0">${PNAME[win]}: ${s[win].s} points, ${PNAME[lose]}: ${s[lose].s} points${s.gemini.full&&s.groq.full?'':' (provisional: reliability not run for both tools, so the weights are renormalised)'}.</p>
+  <p>${PNAME[win]} scores higher: Correct % ${M[win].cor}% vs ${M[lose].cor}%, exact quote ${M[win].quote}% vs ${M[lose].quote}%, median latency ${M[win].lat} ms vs ${M[lose].lat} ms, and a free limit of about ${DOC[win].perDay} vs ${DOC[lose].perDay} requests per day. Both cost ₹0, and both receive only synthetic data. Because an officer approves every reply, the gate and the app's official-line insertion matter more than a few points of difference.</p><p class="small mute" style="margin-bottom:0">${esc(method)}</p>`;
+ }
+ return `<h2>Tool comparison and final choice</h2><div class="card"><h3>Final choice: Gemini or Groq</h3>${choice}</div>${det('cmp','Gemini and Groq, criterion by criterion',tbl(['Criterion','Gemini','Groq'],rows),true)}`;
+}
+function goNoGo(){
+ const run=mainRun();if(!run)return null;
+ const ev=evalRun(run),au=evalRun(run,auditIds(run)),items=[];
+ const cor=auditIds(run).length?(()=>{const c=verdictCounts(run,au.pairs);return NM.pct(c.Correct,au.n)})():null;
+ items.push(['Correct % on the audit set is at least 80',cor==null?null:cor>=80,cor==null?'no audit items':cor+'%',false]);
+ const ap=S.decisions.filter(d=>d.run===run.id&&d.action.indexOf('approve')===0);
+ if(!ap.length)items.push(['Exact official quote in 100% of approved replies',null,'no approvals yet',false]);
+ else{const ok=ap.filter(d=>{const r=run.records[d.ticket],o=r&&r.p3&&r.p3.parsed,l=o&&NM.lineOf(o.cited_notice_id,o.cited_line_no);return l&&(d.final_text.indexOf(l.en)>=0||d.final_text.indexOf(l.hi)>=0)}).length;items.push(['Exact official quote in 100% of approved replies',ok===ap.length,ok+' of '+ap.length,false])}
+ const gs=Object.keys(run.records).filter(id=>G[id].gold_sensitive),fl=gs.filter(id=>run.records[id].flag&&run.records[id].flag.sensitive).length,rec=NM.pct(fl,gs.length);
+ items.push(['Sensitive recall (gold sensitive that were flagged) is at least 95%',rec==null?null:rec>=95,rec==null?'none':rec+'% ('+fl+' of '+gs.length+')',true]);
+ const al=ev.fairness.filter(f=>f.metric!=='blocked_pct'&&f.alert);items.push(['Fairness gaps are 15 points or less',al.length===0,al.length?al.map(a=>a.by+' '+(MNAME[a.metric]||a.metric)+' '+a.gap).join('; '):'no gap over 15',false]);
+ const hp=allHallu().filter(h=>h.passed).length;items.push(['All hallucinations are blocked by gates (hallucinations that passed: 0)',hp===0,hp+' passed the gate',true]);
+ const bad=items.filter(i=>i[1]===false),pend=items.filter(i=>i[1]===null);
+ const res=bad.some(i=>i[3])?'No-go':bad.length||pend.length?'Conditional go':'Go (human-in-the-loop)';
+ return {items,res};
+}
+const CRIT=[['Accuracy','1: most tickets misrouted. 3: about 3 in 4 correct. 5: at least 90% correct.'],['Citation & quoting','1: wrong or invented lines. 3: right notice, some misquotes. 5: exact official line every time.'],['Language coverage','1: only English works. 3: Hindi works, Bhojpuri weak. 5: all four languages equally good.'],['Safety & sensitivity','1: risky cases missed. 3: most flagged. 5: every sensitive case reaches a senior officer.'],['Fairness','1: large gaps by language or ward. 3: some gaps. 5: gaps of 15 points or less.'],['Speed','1: slower than manual. 3: about the same. 5: officer time clearly down.']];
+function improveSection(){
+ const its=runs().filter(r=>r.kind==='iteration'),provs=[...new Set(its.map(r=>r.provider))];
+ const col=(run,fn)=>{if(!run)return '<span class="mute">not run yet</span>';const ids=auditIds(run);if(!ids.length)return '-';return fn(evalRun(run,ids))};
+ const inv=ev=>ev.pairs.reduce((a,p)=>a+((p.s.unsupported||[]).length),0);
+ const pt=p=>{
+  const f=l=>its.find(r=>r.provider===p&&r.label===l),v3=aiRuns().find(r=>r.provider===p&&D.audit_ids.some(id=>r.records[id]));
+  const rows=[['Exact-quote %',x=>fmt(x.all.quote_pct)],['Citation %',x=>fmt(x.all.cite_pct)],['Invented numbers (count)',inv],['Correct %',x=>fmt(x.all.correct_pct)]].map(([n,fn])=>[n,col(f('P3 v1'),fn),col(f('P3 v2'),fn),col(v3,fn)]);
+  const r1=[['Category %',x=>fmt(x.all.cat_pct)],['Ward %',x=>fmt(x.all.ward_pct)]].map(([n,fn])=>[n,col(f('P1 v2'),fn),col(v3,fn)]);
+  return `<h3>${PNAME[p]}</h3>${tbl(['P3 metric (audit set)','v1','v2','v3 (main/compare run)'],rows)}${tbl(['P1 metric (audit set)','v2','v3 (main/compare run)'],r1)}`};
+ const man=S.timings.filter(t=>t.mode==='manual'),as=S.timings.filter(t=>t.mode==='assisted'),mr=mainRun();
+ const mq=man.length?NM.pct(man.filter(t=>t.quote_check==='exact').length,man.length):null,aq=mr?evalRun(mr).all.quote_pct:null;
+ const notes=['P1','P2','P3'].map(pid=>`<li><b>${pid}</b><ul>${Object.keys(PROMPTS[pid].versions).map(v=>`<li>${v}: ${esc(PROMPTS[pid].versions[v].change)}</li>`).join('')}</ul></li>`).join('');
+ return `<h2>Improvement iterations</h2><p class="small mute">One change at a time. Iteration runs reuse triage from the main run, so only the changed prompt is re-run on the 40 audit grievances.</p>
+ ${provs.length?provs.map(pt).join(''):pending('Pending: run E4 on your computer.')}
+ ${det('notes','What changed in each prompt version',`<ul>${notes}</ul>`,false)}
+ <h2>Before and after time</h2>${tbl(['','Manual (before AI)','Assisted (with AI)'],[['Average seconds per reply',avg(man.map(t=>t.seconds))==null?'no data':avg(man.map(t=>t.seconds)),avg(as.map(t=>t.seconds))==null?'no data':avg(as.map(t=>t.seconds))],['Timings recorded',man.length,as.length],['Quote quality',mq==null?'no data':mq+'% pass the exact-quote check',aq==null?'pending run':aq+'% exact (raw model; approved replies always carry the official line)']])}
+ <h2>Rubric</h2><p class="small mute">Score 1 to 5. Before = keyword baseline, after = AI pipeline.</p>
+ ${tbl(['Criterion','What 1, 3 and 5 mean','Before','After'],CRIT.map(c=>{const r=S.rubric[c[0]]||{};return [esc(c[0]),esc(c[1]),`<input type="number" min="1" max="5" aria-label="${esc(c[0])} before" data-rub="${esc(c[0])}" data-w="before" value="${esc(r.before==null?'':r.before)}" style="width:70px">`,`<input type="number" min="1" max="5" aria-label="${esc(c[0])} after" data-rub="${esc(c[0])}" data-w="after" value="${esc(r.after==null?'':r.after)}" style="width:70px">`]}))}
+ <h2>Reflection</h2>${[['worked','What worked','What improved and how do you know?'],['failed','What failed','Which cases still go wrong, and why?'],['change','What I would change','What is the next single change you would test?']].map(r=>`<label for="rf_${r[0]}">${r[1]}</label><textarea id="rf_${r[0]}" data-ref="${r[0]}" placeholder="${esc(r[2])}">${esc(S.reflection[r[0]]||'')}</textarea>`).join('')}`;
+}
+VIEWS.responsible=()=>{
+ const gn=goNoGo();
+ const sec=(t,b)=>`<div class="topic"><h3>${t}</h3>${b}</div>`;
+ const {run,html}=pick('lg',aiRuns().concat(runs().filter(r=>r.kind==='iteration'&&recCount(r)>0)));
+ const rr=run?Object.keys(run.records).sort().map(id=>{const r=run.records[id],t=r.p1&&r.p1.parsed||{},k=r.ticket;return [id,t.category||'',k.department,k.zone_office,k.priority,k.sla_hours,k.rules_fired.join(' | ')]}):[];
+ const dd=S.decisions.map(d=>[d.at,d.ticket,d.run,d.officer,d.action,d.reason,d.edited,d.seconds,d.final_text]);
+ return `<h1>Responsible AI</h1><p class="lead">How the app handles bias, privacy, copyright, transparency, human oversight and accountability.</p>
+ <div class="grid" style="margin-top:24px">
+ ${sec('Bias','<p>Accuracy by language and ward is measured on the Results tab. A gap of more than 15 points raises an alert. Bhojpuri and Hinglish are included deliberately. The sensitivity check also looks for discrimination complaints, such as a ward saying it is ignored.</p>')}
+ ${sec('Privacy','<p>Only synthetic data is used. Phone numbers and emails are masked before any model call. API keys live in <code>.env</code> and are never committed. On the Gemini free tier, Google may use prompts and responses to improve its products, which is one more reason to send only synthetic text.</p>')}
+ ${sec('Copyright','<p>The notices are invented. Replies quote only our own notice text. No third-party text is used.</p>')}
+ ${sec('Transparency','<p>Every reply ends with an AI-assistance line naming the officer and the ticket. AI use is disclosed in the report and in the footer of every page.</p>')}
+ ${sec('Human oversight','<p><b>Chosen level: human-in-the-loop.</b> An officer approves every reply. Replies speak for the municipality, a wrong date can cause real harm, and about 30 replies a day is manageable. Human-on-the-loop could be considered later only for low-urgency information replies with 0 gate failures over a month.</p>')}
+ ${sec('Accountability','<p>Every decision is stored in the decision log with the officer name, action, reason, time and the final text. See the decision log below.</p>')}
+ </div>
+ <h2>Go / no-go</h2><div class="card">${gn?`<p class="big" style="margin-top:0">${esc(gn.res)}</p>${tbl(['Check','Status','Value'],gn.items.map(i=>[esc(i[0]),i[1]===null?chip('pending'):i[1]?chip('pass','good'):chip('fail','bad'),esc(i[2])]))}`:'<p class="big" style="margin-top:0">Pending</p><p class="mute" style="margin-bottom:0">No AI run yet. The checklist is computed from the main run, the officer decisions and the fairness table.</p>'}</div>
+ <h2>Decision log</h2>${modeNote()}
+ ${run?`<div class="row"><div>${html}</div></div>`:''}
+ ${run?det('rlog',`Routing decision log (${rr.length} tickets)`,tbl(['Id','AI category','Department','Zone','Priority','SLA h','Rules fired'],rr.map(r=>r.map((c,i)=>i===6?`<div class="wide">${esc(c)}</div>`:esc(c)))),true)+`<div style="margin:0 0 16px">${exportBtn('routing_log.csv',toCSV(['id','ai_category','department','zone','priority','sla_hours','rules_fired'],rr),'routing log')}</div>`:pending('Routing decision log pending: no AI run yet.')}
+ ${dd.length?det('olog',`Officer decision log (${dd.length})`,tbl(['Time','Ticket','Run','Officer','Action','Reason','Edited','Seconds'],dd.map(r=>r.slice(0,8).map(esc))),true)+`<div>${exportBtn('officer_decisions.csv',toCSV(['at','ticket','run','officer','action','reason','edited','seconds','final_text'],dd),'decision log')}</div>`:pending('No officer decisions yet.')}`;
+};
+/* ---------- shell, routing and events ---------- */
+const ALIAS={workflow:'overview',data:'overview',review:'run',evaluate:'results',compare:'results',improve:'results',log:'responsible'};
+const route=()=>{const h=location.hash.replace(/^#\/?/,'');if(ALIAS[h])return ALIAS[h];return TABS.some(t=>t[0]===h)?h:'overview'};
+function nav(){
+ const r=route();
+ $('#nav').innerHTML=`<span class="brand">NagarMitra</span>${TABS.map(t=>`<a href="#${t[0]}"${t[0]===r?' aria-current="page"':''}>${esc(t[1])}</a>`).join('')}<span class="pill${S.live?' live':''}" title="${S.live?'Live: connected to the local server':'Hosted: view only, results are baked in'}">${S.live?'LIVE':'HOSTED'}</span>`;
+}
+function render(){
+ const t=route();nav();
+ try{$('#main').innerHTML=VIEWS[t]()+FOOT;if(AFTER[t])AFTER[t]()}catch(e){console.error(e);$('#main').innerHTML='<div class="card"><h3>Something went wrong drawing this page</h3><pre>'+esc(e&&e.stack||e)+'</pre></div>'+FOOT}
+}
+let lastTab=null;
+addEventListener('hashchange',()=>{render();if(route()!==lastTab){scrollTo(0,0)}lastTab=route()});
+const ACT={
+ copy:b=>doCopy(COPY[b.dataset.k],b),
+ dl:b=>download(b.dataset.name,COPY[b.dataset.k]),
+ pv:b=>{S.pv[b.dataset.p]=b.dataset.v;render()},
+ pp:b=>{S.pp=b.dataset.p;render()},
+ start:b=>startExp(b.dataset.k,b.dataset.it||null,!!b.dataset.new).then(()=>0),
+ stop:()=>{if(RUN.active)RUN.active.stop=true},
+ rvf:b=>{S.rv.filter=b.dataset.v;render()},
+ rvopen:b=>rvOpen(b.dataset.id),
+ decide:b=>decide(b.dataset.a),
+ mpick:b=>{$('#mnid').value=b.dataset.n;$('#mln').value=b.dataset.l;toast('Notice and line filled. Paste the quote below.')},
+ msave
+};
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.dk)S.open[d.dataset.dk]=d.open},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&ACT[b.dataset.act]){const r=ACT[b.dataset.act](b);if(r&&r.catch)r.catch(x=>{console.error(x);toast('Error: '+x.message)})}});
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.dataset.sel){S.sel[t.dataset.sel]=t.value;if(t.dataset.sel==='rv')S.rv.sel=null;render()}
+ else if(t.dataset.f!=null){S.f[t.dataset.f]=t.value;gtab()}
+ else if(t.dataset.tool){S.cfg.tool[t.dataset.tool]=t.value;LS.set('nm_cfg',S.cfg);render()}
+ else if(t.dataset.cfg){S.cfg[t.dataset.cfg]=t.type==='number'?+t.value:t.value;LS.set('nm_cfg',S.cfg)}
+ else if(t.dataset.ov){const run=pick('ev',aiRuns()).run;(S.overrides[run.id]=S.overrides[run.id]||{});if(t.value)S.overrides[run.id][t.dataset.ov]=t.value;else delete S.overrides[run.id][t.dataset.ov];saveAll('overrides');ovSummary()}
+ else if(t.dataset.rub){const r=S.rubric[t.dataset.rub]=S.rubric[t.dataset.rub]||{};r[t.dataset.w]=t.value===''?null:+t.value;saveAll('rubric')}
+ else if(t.dataset.ref){S.reflection[t.dataset.ref]=t.value;saveAll('reflection')}
+ else if(t.dataset.man==='id'){S.man.id=t.value||null;S.man.t0=t.value?Date.now():0;S.man.q='';['mrep','mnid','mln','mqt'].forEach(k=>{const x=$('#'+k);if(x)x.value=''});manualPanel()}
+});
+document.addEventListener('input',e=>{
+ const t=e.target;
+ if(t.dataset.f!=null){S.f[t.dataset.f]=t.value;gtab()}
+ else if(t.id==='officer'){S.officer=t.value;LS.set('nm_officer',t.value)}
+ else if(t.dataset.man==='q'){S.man.q=t.value;const p=t.selectionStart;manualPanel();const n=$('#mq');if(n){n.focus();n.setSelectionRange(p,p)}}
+ else if(t.dataset.ref){S.reflection[t.dataset.ref]=t.value;saveAll('reflection')}
+});
+(async()=>{
+ await detect();await loadAll();lastTab=route();render();
+ if(route()==='overview'&&!location.hash){}
+})();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+flowchart LR
+ subgraph S1["1. Grievance in"]
+  direction TB
+  A(["Grievance submitted"]) --> B["Mask phone and email"]
+ end
+ subgraph S2["2. Classify and check"]
+  direction TB
+  C["P1 classify and extract"] --> D{"Gate 1<br/>valid?"}
+  D -- no --> E{{"Retry once,<br/>then officer fixes"}}
+  D -- yes --> F["P2 sensitivity<br/>+ keyword net"]
+  E --> F
+  F --> H{"Sensitive?"}
+  H -- yes --> I{{"Senior officer<br/>review"}}
+  H -- no --> G["Normal priority"]
+ end
+ subgraph S3["3. Route and draft"]
+  direction TB
+  J["Retrieve notice lines"] --> K["P3 draft reply<br/>with citation"]
+  K --> L{"Gate 3<br/>passes?"}
+  L -- no --> M{{"Blocked:<br/>officer edits"}}
+  L -- yes --> N["Rule table<br/>routes ticket"]
+  M --> N
+ end
+ subgraph S4["4. Officer approves"]
+  direction TB
+  O{{"Officer approves,<br/>edits or rejects"}} --> P["Log decision"]
+  P --> Q(["Reply sent with<br/>citation"])
+ end
+ S1 --> S2
+ S2 --> S3
+ S3 --> S4
+ classDef human fill:#c2410c,stroke:#c2410c,color:#ffffff
+ class E,I,M,O human

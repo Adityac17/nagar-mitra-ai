@@ -1,0 +1,8 @@
+# Keys
+.env
+# Dependencies and OS files
+node_modules
+.DS_Store
+# Screenshots from the build step
+build/shots
+# NOTE: results/*.json is NOT ignored on purpose. Keep it for submission.
