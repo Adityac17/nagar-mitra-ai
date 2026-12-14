@@ -102,7 +102,7 @@ if (mainRun) {
 /* ---------- per tool, on the same 40 audit inputs ---------- */
 const DOC = {
   gemini: { name: "Gemini", model: "gemini-flash-lite-latest", ctx: "1M tokens", ctx_n: 1000000, per_day: 500, limits: "about 15 req/min, about 500 req/day (developer reports)", cost: "Free tier, no charge", priv: "Unpaid tier: prompts may be used to improve Google products; humans may review", integ: "REST generateContent, JSON mode" },
-  groq: { name: "Groq", model: "llama-3.3-70b-versatile", ctx: "131,072 tokens", ctx_n: 131072, per_day: 1000, limits: "30 req/min, 1,000 req/day, 12,000 tokens/min", cost: "Free tier, no charge", priv: "No retention of inference data by default (up to 30 days for abuse checks); no training on API data", integ: "OpenAI-compatible chat completions" }
+  groq: { name: "Groq", model: "openai/gpt-oss-120b", ctx: "131,072 tokens", ctx_n: 131072, per_day: 1000, limits: "30 req/min, 1,000 req/day, 8,000 tokens/min", cost: "Free tier, no charge", priv: "No retention of inference data by default (up to 30 days for abuse checks); no training on API data", integ: "OpenAI-compatible chat completions" }
 };
 const tools = {};
 PROV.forEach(p => {

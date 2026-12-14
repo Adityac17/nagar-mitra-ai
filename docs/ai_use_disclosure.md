@@ -4,7 +4,7 @@
 |---|---|
 | Claude (Anthropic) | Under the student's direction, generated the synthetic dataset (grievances, notices, ward table, rules), drafts of the prompts, the app and runner code, the tests, and drafts of the documentation. |
 | Gemini (Google, free tier) | A compared model inside the NagarMitra pipeline. Receives only masked synthetic grievances. |
-| Groq (llama-3.3-70b-versatile, free tier) | A compared model inside the NagarMitra pipeline. Receives only masked synthetic grievances. |
+| Groq (openai/gpt-oss-120b, free tier) | A compared model inside the NagarMitra pipeline. Receives only masked synthetic grievances. |
 
 What the student did:
 

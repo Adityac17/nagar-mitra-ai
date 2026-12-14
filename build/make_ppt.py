@@ -52,8 +52,9 @@ HN = tools[HP]["name"] if HP else None
 aud_h = (tools[HP]["audit"] if HP else None) or {}
 
 # ------------------------------------------------------------------ text fitting
-FONT_R = "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"
-FONT_B = "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"
+_FD = next((p for p in (Path("/usr/share/fonts/truetype/liberation"), Path.home() / "Library/Fonts", Path("/Library/Fonts")) if (p / "LiberationSans-Regular.ttf").exists()), Path("/usr/share/fonts/truetype/liberation"))
+FONT_R = str(_FD / "LiberationSans-Regular.ttf")
+FONT_B = str(_FD / "LiberationSans-Bold.ttf")
 _fc = {}
 def _font(sz, bold):
     k = (round(sz * 4), bold)

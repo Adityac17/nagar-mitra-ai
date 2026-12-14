@@ -35,7 +35,7 @@ M = json.loads(METRICS.read_text(encoding="utf-8"))
 GEN.mkdir(parents=True, exist_ok=True); OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 # ---------------------------------------------------------------- fonts
-FD = "/usr/share/fonts/truetype/liberation/"
+FD = next((str(p) + "/" for p in (Path("/usr/share/fonts/truetype/liberation"), Path.home() / "Library/Fonts", Path("/Library/Fonts")) if (p / "LiberationSans-Regular.ttf").exists()), "/usr/share/fonts/truetype/liberation/")
 for n, f in [("LS", "LiberationSans-Regular"), ("LS-B", "LiberationSans-Bold"), ("LS-I", "LiberationSans-Italic"), ("LS-BI", "LiberationSans-BoldItalic"), ("LM", "LiberationMono-Regular")]:
     pdfmetrics.registerFont(TTFont(n, FD + f + ".ttf"))
 pdfmetrics.registerFontFamily("LS", normal="LS", bold="LS-B", italic="LS-I", boldItalic="LS-BI")
@@ -235,7 +235,7 @@ abs_tool = (f"{WN} scored higher in the weighted tool comparison ({cmp_['scores'
 story += [H1("2. Problem Statement / Case Background (Abstract)"), H2("Background"),
  P("The municipality publishes notices (water shutdowns, garbage timings, road digging, power cuts). Citizens ask in their own language, and risky complaints (live wires, sewage, bribes) must not be buried. "
    "The brief asks for three things: (1) turn a free-text grievance into a routed ticket and a draft reply; (2) make every reply quote one notice line exactly and cite its notice id and line number; "
-   "(3) compare Gemini (gemini-flash-lite-latest) and Groq (llama-3.3-70b-versatile) on the same inputs, and both with a no-AI baseline."),
+   "(3) compare Gemini (gemini-flash-lite-latest) and Groq (openai/gpt-oss-120b) on the same inputs, and both with a no-AI baseline."),
  H2("Abstract"),
  P("This case study presents the design, prompting and evaluation of <b>NagarMitra</b>: a four-stage workflow with three prompts (P1 classify, P2 sensitivity flag, P3 cited reply), "
    "three gates, deterministic retrieval, a routing rule table and officer approval of every reply. "

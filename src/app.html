@@ -144,7 +144,7 @@ const MM_URL='https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js';
 const NAMES=['decisions','timings','overrides','rubric','reflection'];
 const S={open:{},pp:'P1',live:false,health:null,runs:{},decisions:[],timings:[],overrides:{},rubric:{},reflection:{},sel:{},f:{lang:'',ward:'',cat:'',q:''},
  pv:{P1:PROMPTS.P1.final,P2:PROMPTS.P2.final,P3:PROMPTS.P3.final},rv:{filter:'All',sel:null,t0:0,msg:''},man:{id:null,t0:0,q:''},
- cfg:Object.assign({gemini_model:'gemini-flash-lite-latest',groq_model:'llama-3.3-70b-versatile',temperature:0.2,rpm_gemini:12,rpm_groq:8,tool:{E1:'groq',E3:'groq',E4:'groq'}},LS.get('nm_cfg',{})),
+ cfg:Object.assign({gemini_model:'gemini-flash-lite-latest',groq_model:'openai/gpt-oss-120b',temperature:0.2,rpm_gemini:12,rpm_groq:6,tool:{E1:'groq',E3:'groq',E4:'groq'}},LS.get('nm_cfg',{})),
  officer:LS.get('nm_officer','')};
 S.cfg.tool=Object.assign({E1:'groq',E3:'groq',E4:'groq'},S.cfg.tool||{});
 const COPY={};let copyN=0;

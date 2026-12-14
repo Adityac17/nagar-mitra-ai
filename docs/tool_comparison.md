@@ -4,7 +4,7 @@ Both tools are used on their free tiers. Free-tier limits and terms change often
 
 | Criterion | Gemini (free tier) | Groq (free tier) |
 |---|---|---|
-| Model | default `gemini-flash-lite-latest` (changeable in Run settings) | `llama-3.3-70b-versatile` |
+| Model | default `gemini-flash-lite-latest` (changeable in Run settings) | `openai/gpt-oss-120b` |
 | Accuracy (Correct % on 40 audit cases) | pending live run | pending live run |
 | Exact notice quote % | pending live run | pending live run |
 | Reliability (E3: 10 cases x 10 runs, consistency %) | pending live run | pending live run |

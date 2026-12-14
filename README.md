@@ -115,6 +115,6 @@ How to change a routing rule:
 |---|---|
 | HTTP 429 or "rate limit" | You hit a per-minute or per-day limit. Wait and press Resume; the app throttles and resumes. If it is a daily limit, switch tool or continue the next day. |
 | "Missing key" or the Run tab shows a key as not set | `.env` is missing or the key line is empty. Check that `.env` is in the project root, has `GEMINI_API_KEY=...` / `GROQ_API_KEY=...`, then restart `node server.mjs`. |
-| "Model not found" (404) | The model id is retired or renamed. Change the model id in the Run settings (Gemini default is `gemini-flash-lite-latest`; Groq is `llama-3.3-70b-versatile`). |
+| "Model not found" (404) | The model id is retired or renamed. Change the model id in the Run settings (Gemini default is `gemini-flash-lite-latest`; Groq is `openai/gpt-oss-120b`). |
 | Port already in use | Set a different `PORT` in `.env`. |
 | Page cannot reach the runner | Open http://localhost:8787 (not the hosted link) and keep the terminal running. |

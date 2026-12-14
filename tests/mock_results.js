@@ -46,7 +46,7 @@ const RATES = {
   p1v2: { cat: 0.09, ward: 0.12, urg: 0.1, miss: 0.04, badline: 0.08, para: 0.1, inv: 0.02 }
 };
 const SPEED = { groq: 700, gemini: 1500 };
-const MODEL = { groq: "llama-3.3-70b-versatile", gemini: "gemini-flash-lite-latest" };
+const MODEL = { groq: "openai/gpt-oss-120b", gemini: "gemini-flash-lite-latest" };
 const save = (name, o) => fs.writeFileSync(path.join(outDir, name + ".json"), JSON.stringify(o));
 const VERS = { P1: "v3", P2: "v2", P3: "v3" };
 let t = Date.parse("2026-12-13T08:00:00Z");
