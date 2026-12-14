@@ -283,7 +283,10 @@ tb(s, "gates note", 548640, 5303520, 5300000, 640080, [para(R("Routing uses a pl
 shape(s, "method card", MSO_SHAPE.ROUNDED_RECTANGLE, 6858000, 2743200, 4800600, 3154680, fill="bg2", line="bg2", adj=2899)
 tb(s, "method head", 7132320, 2834640, 4297680, 365760, [para(R("How we proved it works", 18, b=True, color="accent1"))], anchor="ctr")
 H = M["hallucinations"]
-steps = [f"Gold labels on all {case['n_grievances']} grievances (25 per language)", f"{case['n_audit']}-case scored audit with a verdict for each reply", "10-run reliability: 10 cases, P3 repeated 10 times",
+_rel = M["reliability"].get(HP) if HP else None
+_rel_n = _rel["items"] if _rel else 10
+_rel_r = (_rel["runs"] // max(1, _rel["items"])) if _rel else 10
+steps = [f"Gold labels on all {case['n_grievances']} grievances (25 per language)", f"{case['n_audit']}-case scored audit with a verdict for each reply", f"{_rel_r}-run reliability: {_rel_n} cases, P3 repeated {_rel_r} times",
          "Hallucination log: every blocked or invented item", "Baseline comparison: keyword rules and a template reply"]
 tb(s, "method steps", 7132320, 3246120, 4343400, 2057400, [para(R(t, 14), bullet=False, spc_after=9) for t in steps], anchor="t", min_sz=11)
 if H["total"] is None: res = pend("hallucination log (slide 4)") + ": results not saved yet"; rc = "accent2"

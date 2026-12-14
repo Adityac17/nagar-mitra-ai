@@ -327,12 +327,12 @@ t5 = table(rows5, [118, 28] + [(PW - LM - RM - 146) / 5] * 5, center_from=1, bol
 wk = sorted((mb.get("byWard") or {}).keys())
 if wk: ward_txt = "<b>By ward</b> (Correct %, grievances in brackets): " + ", ".join(f"{w} {pc(mb['byWard'][w]['correct'], 'ward correct', '')} ({mb['byWard'][w]['n']})" for w in wk) + ". Smallest wards: 5-6 grievances."
 else: ward_txt = f"<b>By ward:</b> {pend('accuracy by ward')}."
-story += [cap_t("Table 5. Accuracy by language (main run, 100 grievances)"), t5, Spacer(1, 3), P(ward_txt)]
+story += [cap_t(f"Table 5. Accuracy by language (main run, {mb.get('n', 100)} grievances)"), t5, Spacer(1, 3), P(ward_txt)]
 
 # audit/reliability/halluc text
 rl = {p: tools[p]["reliability"] for p in ("gemini", "groq")}
 rp = rl.get(MP) if MP else None
-rel_txt = (f"<b>Reliability.</b> Repeating P3 ten times on ten cases, {MPN} gave the same cited line in {pc(rp['consistency'], 'reliability consistency')} of runs, with valid JSON in {pc(rp['json_valid'], 'reliability JSON valid')}, exact quotes in {pc(rp['exact'], 'reliability exact quote')} and the gold citation in {pc(rp['gold'], 'reliability gold citation')}"
+rel_txt = (f"<b>Reliability.</b> Repeating P3 {rp['runs'] // max(1, rp['items'])} times on {rp['items']} cases, {MPN} gave the same cited line in {pc(rp['consistency'], 'reliability consistency')} of runs, with valid JSON in {pc(rp['json_valid'], 'reliability JSON valid')}, exact quotes in {pc(rp['exact'], 'reliability exact quote')} and the gold citation in {pc(rp['gold'], 'reliability gold citation')}"
            + (f" ({tools[lose]['name']}: consistency {pc(rl[lose]['consistency'], 'other-tool reliability') if rl.get(lose) else pend('other-tool reliability')})." if lose else ".")) if rp else f"<b>Reliability.</b> {pend('reliability runs (E3)')}: the 10 x 10 runs have not been saved yet."
 H = M["hallucinations"]
 if H["total"] is None:
@@ -353,7 +353,7 @@ itr = (M["iterations"].get(MP) if MP else None) or {}
 def itd(k, f): return (itr.get(k) or {}).get(f)
 if itd("p3_v1", "quote") is None and itd("p3_v2", "quote") is None: it_txt = f"<b>Iterations.</b> {pend('iteration runs (E4)')}: P3 v1, P3 v2 and P1 v2 runs are not saved yet."
 else:
-    it_txt = (f"<b>Iterations.</b> On the 40 audit cases, P3 exact quote went {pc(itd('p3_v1','quote'),'P3 v1 quote')} (v1) to {pc(itd('p3_v2','quote'),'P3 v2 quote')} (v2, numbered lines) to {pc(itd('p3_v3','quote'),'P3 v3 quote')} (v3); "
+    it_txt = (f"<b>Iterations.</b> On the {itd('p3_v1','n') or case['n_audit']}-case audit set, P3 exact quote went {pc(itd('p3_v1','quote'),'P3 v1 quote')} (v1) to {pc(itd('p3_v2','quote'),'P3 v2 quote')} (v2, numbered lines) to {pc(itd('p3_v3','quote'),'P3 v3 quote')} (v3); "
               f"invented numbers {num(itd('p3_v1','invented'),'P3 v1 invented')} to {num(itd('p3_v2','invented'),'P3 v2 invented')} to {num(itd('p3_v3','invented'),'P3 v3 invented')}. "
               f"P1 v2 vs v3: category {pc(itd('p1_v2','cat'),'P1 v2 category')} vs {pc(itd('p1_v3','cat'),'P1 v3 category')}, ward {pc(itd('p1_v2','ward'),'P1 v2 ward')} vs {pc(itd('p1_v3','ward'),'P1 v3 ward')}.")
 fig = Image(str(make_fig()), width=PW - LM - RM, height=(PW - LM - RM) * 1.5 / 7.1)

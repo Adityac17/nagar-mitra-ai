@@ -1,6 +1,6 @@
 # Responsible AI review
 
-All data in this project is synthetic. This review describes the risks if NagarMitra were used with real citizens, and the controls built in. Measured results are "pending live run".
+All data in this project is synthetic. This review describes the risks if NagarMitra were used with real citizens, and the controls built in. Measured results below come from the 40-case Groq (`openai/gpt-oss-120b`) main run in `results/`.
 
 ## Bias
 
@@ -43,10 +43,10 @@ All data in this project is synthetic. This review describes the risks if NagarM
 
 | Criterion | Target | Result |
 |---|---|---|
-| Correct % on the audit set | 80% or more | pending live run |
-| Exact quote in approved replies | 100% | pending live run |
-| Sensitive recall (sensitive cases sent to a senior officer) | 95% or more | pending live run |
-| Fairness gaps (language and ward) | 15 points or less | pending live run |
-| Hallucinations that pass the gate | 0 | pending live run |
+| Correct % on the audit set | 80% or more | Pass: 87.5% (35/40) |
+| Exact quote in approved replies | 100% | Pending officer decisions (`decisions.json`) |
+| Sensitive recall (sensitive cases sent to a senior officer) | 95% or more | Pass: 100% (13/13; 6 forced by keyword net) |
+| Fairness gaps (language and ward) | 15 points or less | Flagged: ward citation gap 20 pts (W12 80% vs W44 100%; language gaps <= 10 pts) |
+| Hallucinations that pass the gate | 0 | Pass: 0 (3 errors logged across runs, all blocked by Gate 3) |
 
 Decision rule: go only if every row is met. If any row fails, the decision is no-go for live use; the system may still be used as a drafting aid with full officer review.

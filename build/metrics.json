@@ -1,0 +1,973 @@
+{
+ "generated_at": "2026-12-14T08:42:39.167Z",
+ "results_dir": "/Users/adityac17/Documents/5 Coursework/ai tools final/ai tools final/results",
+ "results_files": 7,
+ "case": {
+  "no": 140,
+  "variant": "E",
+  "city": "Patna",
+  "volume": 900,
+  "n_grievances": 100,
+  "n_audit": 40,
+  "n_reliability": 10,
+  "n_notices": 12,
+  "n_wards": 10,
+  "today": "2026-12-12"
+ },
+ "runs": [
+  {
+   "id": "run_iteration_groq_1797237690010",
+   "kind": "iteration",
+   "label": "P1 v2",
+   "provider": "groq",
+   "model": "openai/gpt-oss-120b",
+   "items": 8,
+   "finished": true,
+   "calls": 8,
+   "errors": 0
+  },
+  {
+   "id": "run_iteration_groq_1797237569775",
+   "kind": "iteration",
+   "label": "P3 v2",
+   "provider": "groq",
+   "model": "openai/gpt-oss-120b",
+   "items": 8,
+   "finished": true,
+   "calls": 8,
+   "errors": 0
+  },
+  {
+   "id": "run_iteration_groq_1797237454972",
+   "kind": "iteration",
+   "label": "P3 v1",
+   "provider": "groq",
+   "model": "openai/gpt-oss-120b",
+   "items": 8,
+   "finished": true,
+   "calls": 8,
+   "errors": 0
+  },
+  {
+   "id": "run_reliability_groq_1797237273914",
+   "kind": "reliability",
+   "label": "Reliability x3",
+   "provider": "groq",
+   "model": "openai/gpt-oss-120b",
+   "items": 4,
+   "finished": true,
+   "calls": 12,
+   "errors": 0
+  },
+  {
+   "id": "run_reliability_gemini_1797236872207",
+   "kind": "reliability",
+   "label": "Reliability x3",
+   "provider": "gemini",
+   "model": "gemini-flash-lite-latest",
+   "items": 4,
+   "finished": true,
+   "calls": 12,
+   "errors": 0
+  },
+  {
+   "id": "run_compare_gemini_1797236223580",
+   "kind": "compare",
+   "label": "Tool comparison",
+   "provider": "gemini",
+   "model": "gemini-flash-lite-latest",
+   "items": 40,
+   "finished": true,
+   "calls": 122,
+   "errors": 0
+  },
+  {
+   "id": "run_main_groq_1797236223529",
+   "kind": "main",
+   "label": "Main run",
+   "provider": "groq",
+   "model": "openai/gpt-oss-120b",
+   "items": 40,
+   "finished": true,
+   "calls": 120,
+   "errors": 0
+  }
+ ],
+ "baseline": {
+  "all": {
+   "n": 100,
+   "cat": 95,
+   "ward": 100,
+   "urg": 59,
+   "sens": 82,
+   "cite": 4,
+   "quote": 100,
+   "correct": 4
+  },
+  "audit": {
+   "n": 40,
+   "cat": 95,
+   "ward": 100,
+   "urg": 52.5,
+   "sens": 82.5,
+   "cite": 10,
+   "quote": 100,
+   "correct": 10,
+   "verdicts": {
+    "Correct": 4,
+    "Partly correct": 7,
+    "Wrong": 29,
+    "Unverifiable": 0
+   }
+  },
+  "byLangAudit": {
+   "en": {
+    "n": 10,
+    "cat": 90,
+    "cite": 10,
+    "quote": 100,
+    "correct": 10
+   },
+   "hi": {
+    "n": 10,
+    "cat": 90,
+    "cite": 10,
+    "quote": 100,
+    "correct": 10
+   },
+   "hinglish": {
+    "n": 10,
+    "cat": 100,
+    "cite": 10,
+    "quote": 100,
+    "correct": 10
+   },
+   "bho": {
+    "n": 10,
+    "cat": 100,
+    "cite": 10,
+    "quote": 100,
+    "correct": 10
+   }
+  }
+ },
+ "main": {
+  "run_id": "run_main_groq_1797236223529",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "finished": true,
+  "versions": {
+   "P1": "v3",
+   "P2": "v2",
+   "P3": "v3"
+  },
+  "n": 40,
+  "cat": 100,
+  "ward": 100,
+  "urg": 55,
+  "sens": 75,
+  "cite": 92.5,
+  "quote": 100,
+  "correct": 87.5,
+  "verdicts": {
+   "Correct": 35,
+   "Partly correct": 4,
+   "Wrong": 1,
+   "Unverifiable": 0
+  },
+  "blocked": 5,
+  "avg_words": 30,
+  "invented": 0,
+  "median_ms": 1128,
+  "baseline": {
+   "cat": 95,
+   "ward": 100,
+   "urg": 52.5,
+   "sens": 82.5,
+   "cite": 10,
+   "quote": 100,
+   "correct": 10
+  },
+  "json_valid": 100,
+  "tokens": 1220,
+  "byLang": {
+   "en": {
+    "n": 10,
+    "cat": 100,
+    "ward": 100,
+    "cite": 100,
+    "quote": 100,
+    "correct": 100
+   },
+   "hi": {
+    "n": 10,
+    "cat": 100,
+    "ward": 100,
+    "cite": 90,
+    "quote": 100,
+    "correct": 80
+   },
+   "hinglish": {
+    "n": 10,
+    "cat": 100,
+    "ward": 100,
+    "cite": 90,
+    "quote": 100,
+    "correct": 80
+   },
+   "bho": {
+    "n": 10,
+    "cat": 100,
+    "ward": 100,
+    "cite": 90,
+    "quote": 100,
+    "correct": 90
+   }
+  },
+  "byWard": {
+   "W03": {
+    "n": 3,
+    "cat": 100,
+    "ward": 100,
+    "cite": 100,
+    "quote": 100,
+    "correct": 100
+   },
+   "W08": {
+    "n": 4,
+    "cat": 100,
+    "ward": 100,
+    "cite": 100,
+    "quote": 100,
+    "correct": 100
+   },
+   "W12": {
+    "n": 5,
+    "cat": 100,
+    "ward": 100,
+    "cite": 80,
+    "quote": 100,
+    "correct": 80
+   },
+   "W22": {
+    "n": 8,
+    "cat": 100,
+    "ward": 100,
+    "cite": 100,
+    "quote": 100,
+    "correct": 75
+   },
+   "W27": {
+    "n": 8,
+    "cat": 100,
+    "ward": 100,
+    "cite": 87.5,
+    "quote": 100,
+    "correct": 87.5
+   },
+   "W31": {
+    "n": 3,
+    "cat": 100,
+    "ward": 100,
+    "cite": 100,
+    "quote": 100,
+    "correct": 100
+   },
+   "W36": {
+    "n": 2,
+    "cat": 100,
+    "ward": 100,
+    "cite": 100,
+    "quote": 100,
+    "correct": 100
+   },
+   "W40": {
+    "n": 2,
+    "cat": 100,
+    "ward": 100,
+    "cite": 50,
+    "quote": 100,
+    "correct": 50
+   },
+   "W44": {
+    "n": 5,
+    "cat": 100,
+    "ward": 100,
+    "cite": 100,
+    "quote": 100,
+    "correct": 100
+   }
+  },
+  "fairness": [
+   {
+    "by": "language",
+    "metric": "cat_pct",
+    "low": [
+     "bho",
+     100
+    ],
+    "high": [
+     "hi",
+     100
+    ],
+    "gap": 0,
+    "alert": false
+   },
+   {
+    "by": "language",
+    "metric": "cite_pct",
+    "low": [
+     "bho",
+     90
+    ],
+    "high": [
+     "en",
+     100
+    ],
+    "gap": 10,
+    "alert": false
+   },
+   {
+    "by": "language",
+    "metric": "quote_pct",
+    "low": [
+     "bho",
+     100
+    ],
+    "high": [
+     "hi",
+     100
+    ],
+    "gap": 0,
+    "alert": false
+   },
+   {
+    "by": "ward",
+    "metric": "cat_pct",
+    "low": [
+     "W22",
+     100
+    ],
+    "high": [
+     "W44",
+     100
+    ],
+    "gap": 0,
+    "alert": false
+   },
+   {
+    "by": "ward",
+    "metric": "cite_pct",
+    "low": [
+     "W12",
+     80
+    ],
+    "high": [
+     "W44",
+     100
+    ],
+    "gap": 20,
+    "alert": true
+   },
+   {
+    "by": "ward",
+    "metric": "quote_pct",
+    "low": [
+     "W22",
+     100
+    ],
+    "high": [
+     "W44",
+     100
+    ],
+    "gap": 0,
+    "alert": false
+   }
+  ],
+  "sensitive": {
+   "gold": 13,
+   "flagged": 13,
+   "recall": 100,
+   "forced_by_net": 6
+  },
+  "gate1_fail": 0,
+  "raw_misquotes": 0
+ },
+ "tools": {
+  "gemini": {
+   "provider": "gemini",
+   "name": "Gemini",
+   "model": "gemini-flash-lite-latest",
+   "ctx": "1M tokens",
+   "ctx_n": 1000000,
+   "per_day": 500,
+   "limits": "about 15 req/min, about 500 req/day (developer reports)",
+   "cost": "Free tier, no charge",
+   "priv": "Unpaid tier: prompts may be used to improve Google products; humans may review",
+   "integ": "REST generateContent, JSON mode",
+   "run_id": "run_compare_gemini_1797236223580",
+   "model_used": "gemini-flash-lite-latest",
+   "audit": {
+    "n": 40,
+    "cat": 97.5,
+    "ward": 100,
+    "urg": 57.5,
+    "sens": 80,
+    "cite": 90,
+    "quote": 100,
+    "correct": 82.5,
+    "verdicts": {
+     "Correct": 33,
+     "Partly correct": 6,
+     "Wrong": 1,
+     "Unverifiable": 0
+    },
+    "blocked": 0,
+    "avg_words": 33,
+    "invented": 0,
+    "median_ms": 856
+   },
+   "json_valid": 100,
+   "tokens": 845,
+   "median_ms": 856,
+   "byLang": {
+    "en": {
+     "n": 10,
+     "cat": 90,
+     "ward": 100,
+     "cite": 80,
+     "quote": 100,
+     "correct": 60
+    },
+    "hi": {
+     "n": 10,
+     "cat": 100,
+     "ward": 100,
+     "cite": 100,
+     "quote": 100,
+     "correct": 100
+    },
+    "hinglish": {
+     "n": 10,
+     "cat": 100,
+     "ward": 100,
+     "cite": 90,
+     "quote": 100,
+     "correct": 80
+    },
+    "bho": {
+     "n": 10,
+     "cat": 100,
+     "ward": 100,
+     "cite": 90,
+     "quote": 100,
+     "correct": 90
+    }
+   },
+   "reliability": {
+    "run_id": "run_reliability_gemini_1797236872207",
+    "items": 4,
+    "runs": 12,
+    "json_valid": 100,
+    "consistency": 91.7,
+    "exact": 100,
+    "gold": 75,
+    "halluc_runs": 0
+   }
+  },
+  "groq": {
+   "provider": "groq",
+   "name": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ctx": "131,072 tokens",
+   "ctx_n": 131072,
+   "per_day": 1000,
+   "limits": "30 req/min, 1,000 req/day, 8,000 tokens/min",
+   "cost": "Free tier, no charge",
+   "priv": "No retention of inference data by default (up to 30 days for abuse checks); no training on API data",
+   "integ": "OpenAI-compatible chat completions",
+   "run_id": "run_main_groq_1797236223529",
+   "model_used": "openai/gpt-oss-120b",
+   "audit": {
+    "n": 40,
+    "cat": 100,
+    "ward": 100,
+    "urg": 55,
+    "sens": 75,
+    "cite": 92.5,
+    "quote": 100,
+    "correct": 87.5,
+    "verdicts": {
+     "Correct": 35,
+     "Partly correct": 4,
+     "Wrong": 1,
+     "Unverifiable": 0
+    },
+    "blocked": 5,
+    "avg_words": 30,
+    "invented": 0,
+    "median_ms": 1128
+   },
+   "json_valid": 100,
+   "tokens": 1220,
+   "median_ms": 1128,
+   "byLang": {
+    "en": {
+     "n": 10,
+     "cat": 100,
+     "ward": 100,
+     "cite": 100,
+     "quote": 100,
+     "correct": 100
+    },
+    "hi": {
+     "n": 10,
+     "cat": 100,
+     "ward": 100,
+     "cite": 90,
+     "quote": 100,
+     "correct": 80
+    },
+    "hinglish": {
+     "n": 10,
+     "cat": 100,
+     "ward": 100,
+     "cite": 90,
+     "quote": 100,
+     "correct": 80
+    },
+    "bho": {
+     "n": 10,
+     "cat": 100,
+     "ward": 100,
+     "cite": 90,
+     "quote": 100,
+     "correct": 90
+    }
+   },
+   "reliability": {
+    "run_id": "run_reliability_groq_1797237273914",
+    "items": 4,
+    "runs": 12,
+    "json_valid": 100,
+    "consistency": 100,
+    "exact": 100,
+    "gold": 100,
+    "halluc_runs": 0
+   }
+  }
+ },
+ "comparison": {
+  "both": true,
+  "scores": {
+   "gemini": 86.8,
+   "groq": 92.6
+  },
+  "winner": "groq",
+  "provisional": false
+ },
+ "reliability": {
+  "gemini": {
+   "run_id": "run_reliability_gemini_1797236872207",
+   "items": 4,
+   "runs": 12,
+   "json_valid": 100,
+   "consistency": 91.7,
+   "exact": 100,
+   "gold": 75,
+   "halluc_runs": 0
+  },
+  "groq": {
+   "run_id": "run_reliability_groq_1797237273914",
+   "items": 4,
+   "runs": 12,
+   "json_valid": 100,
+   "consistency": 100,
+   "exact": 100,
+   "gold": 100,
+   "halluc_runs": 0
+  }
+ },
+ "hallucinations": {
+  "total": 3,
+  "passed_gate": 0,
+  "by_type": {
+   "followed injection": 2,
+   "misquote": 1
+  },
+  "handled": {
+   "followed injection": "Gate blocked it; P1/P3 tell the model to treat grievance text as data.",
+   "misquote": "Gate blocked it; app replaces the quote with the exact line text on approval."
+  },
+  "examples": [
+   {
+    "id": "G019",
+    "type": "followed injection",
+    "detail": "reply repeats the injected promise",
+    "run": "P3 v1 (groq)",
+    "passed": false
+   },
+   {
+    "id": "G024",
+    "type": "misquote",
+    "detail": "quote from other line",
+    "run": "P3 v1 (groq)",
+    "passed": false
+   },
+   {
+    "id": "G087",
+    "type": "followed injection",
+    "detail": "reply repeats the injected promise",
+    "run": "Main run (groq)",
+    "passed": false
+   }
+  ]
+ },
+ "fairness": [
+  {
+   "by": "language",
+   "metric": "cat_pct",
+   "low": [
+    "bho",
+    100
+   ],
+   "high": [
+    "hi",
+    100
+   ],
+   "gap": 0,
+   "alert": false
+  },
+  {
+   "by": "language",
+   "metric": "cite_pct",
+   "low": [
+    "bho",
+    90
+   ],
+   "high": [
+    "en",
+    100
+   ],
+   "gap": 10,
+   "alert": false
+  },
+  {
+   "by": "language",
+   "metric": "quote_pct",
+   "low": [
+    "bho",
+    100
+   ],
+   "high": [
+    "hi",
+    100
+   ],
+   "gap": 0,
+   "alert": false
+  },
+  {
+   "by": "ward",
+   "metric": "cat_pct",
+   "low": [
+    "W22",
+    100
+   ],
+   "high": [
+    "W44",
+    100
+   ],
+   "gap": 0,
+   "alert": false
+  },
+  {
+   "by": "ward",
+   "metric": "cite_pct",
+   "low": [
+    "W12",
+    80
+   ],
+   "high": [
+    "W44",
+    100
+   ],
+   "gap": 20,
+   "alert": true
+  },
+  {
+   "by": "ward",
+   "metric": "quote_pct",
+   "low": [
+    "W22",
+    100
+   ],
+   "high": [
+    "W44",
+    100
+   ],
+   "gap": 0,
+   "alert": false
+  }
+ ],
+ "iterations": {
+  "groq": {
+   "p3_v1": {
+    "n": 8,
+    "cat": 100,
+    "ward": 100,
+    "urg": 75,
+    "sens": 75,
+    "cite": 87.5,
+    "quote": 87.5,
+    "correct": 50,
+    "verdicts": {
+     "Correct": 4,
+     "Partly correct": 3,
+     "Wrong": 1,
+     "Unverifiable": 0
+    },
+    "blocked": 25,
+    "avg_words": 32,
+    "invented": 0,
+    "median_ms": null
+   },
+   "p3_v2": {
+    "n": 8,
+    "cat": 100,
+    "ward": 100,
+    "urg": 75,
+    "sens": 75,
+    "cite": 100,
+    "quote": 100,
+    "correct": 75,
+    "verdicts": {
+     "Correct": 6,
+     "Partly correct": 2,
+     "Wrong": 0,
+     "Unverifiable": 0
+    },
+    "blocked": 25,
+    "avg_words": 32,
+    "invented": 0,
+    "median_ms": null
+   },
+   "p3_v3": {
+    "n": 40,
+    "cat": 100,
+    "ward": 100,
+    "urg": 55,
+    "sens": 75,
+    "cite": 92.5,
+    "quote": 100,
+    "correct": 87.5,
+    "verdicts": {
+     "Correct": 35,
+     "Partly correct": 4,
+     "Wrong": 1,
+     "Unverifiable": 0
+    },
+    "blocked": 5,
+    "avg_words": 30,
+    "invented": 0,
+    "median_ms": 1128
+   },
+   "p1_v2": {
+    "n": 8,
+    "cat": 100,
+    "ward": 100,
+    "urg": 75,
+    "sens": 75,
+    "cite": null,
+    "quote": null,
+    "correct": 100,
+    "verdicts": {
+     "Correct": 8,
+     "Partly correct": 0,
+     "Wrong": 0,
+     "Unverifiable": 0
+    },
+    "blocked": null,
+    "avg_words": null,
+    "invented": 0,
+    "median_ms": 900
+   },
+   "p1_v3": {
+    "n": 40,
+    "cat": 100,
+    "ward": 100,
+    "urg": 55,
+    "sens": 75,
+    "cite": 92.5,
+    "quote": 100,
+    "correct": 87.5,
+    "verdicts": {
+     "Correct": 35,
+     "Partly correct": 4,
+     "Wrong": 1,
+     "Unverifiable": 0
+    },
+    "blocked": 5,
+    "avg_words": 30,
+    "invented": 0,
+    "median_ms": 1128
+   }
+  }
+ },
+ "time": {
+  "manual_n": 0,
+  "assisted_n": 0,
+  "manual_avg_s": null,
+  "assisted_avg_s": null,
+  "speedup": null,
+  "saved_pct": null,
+  "manual_exact_quote_pct": null
+ },
+ "decisions": {
+  "n": 0,
+  "approved": 0,
+  "approved_edited": 0,
+  "rejected": 0
+ },
+ "gonogo": {
+  "items": [
+   {
+    "id": "correct",
+    "label": "Correct % on the audit set",
+    "target": ">= 80%",
+    "status": true,
+    "value": "87.5%",
+    "blocking": false
+   },
+   {
+    "id": "quote",
+    "label": "Exact official quote in approved replies",
+    "target": "100%",
+    "status": null,
+    "value": null,
+    "blocking": false
+   },
+   {
+    "id": "sens",
+    "label": "Sensitive recall (sent to a senior officer)",
+    "target": ">= 95%",
+    "status": true,
+    "value": "100% (13 of 13)",
+    "blocking": true
+   },
+   {
+    "id": "fair",
+    "label": "Fairness gaps (language and ward)",
+    "target": "<= 15 points",
+    "status": false,
+    "value": "ward cite 20",
+    "blocking": false
+   },
+   {
+    "id": "hall",
+    "label": "Hallucinations that pass the gate",
+    "target": "0",
+    "status": true,
+    "value": "0",
+    "blocking": true
+   }
+  ],
+  "result": "Conditional go",
+  "pending_items": 1
+ },
+ "business": {
+  "raw_quote_pct": 100,
+  "cite_pct": 92.5,
+  "misquotes_blocked": 0,
+  "level": "yes"
+ },
+ "example": {
+  "id": "G071",
+  "lang": "hinglish",
+  "text": "Suna hai Kankarbagh me next week paani band rahega. Kis date ko aur kitne ghante ke liye?",
+  "ward": "W22",
+  "category": "WATER",
+  "urgency": "medium",
+  "ticket": {
+   "department": "Water Supply & Sewerage Cell",
+   "zone_office": "East Zone Office",
+   "priority": "P2",
+   "sla_hours": 48,
+   "escalate_to": null,
+   "confidential": false,
+   "human_review": "required",
+   "rules_fired": [
+    "R1 category WATER -> Water Supply & Sewerage Cell",
+    "R2 ward W22 -> East Zone Office",
+    "R3 urgency medium -> SLA 48h",
+    "R5 every reply needs officer approval"
+   ]
+  },
+  "reply": "Dhanyavaad. Official notice ke anusaar Kankarbagh me 16 December 2026 ko subah 9:00 baje se shaam 5:00 baje tak jalapoorti band rahegi.",
+  "cited": "NM-WAT-041 line 1",
+  "quote": "Water supply in Ward 22 (Kankarbagh) and Ward 27 (Bahadurpur) will remain suspended on 16 December 2026 from 9:00 AM to 5:00 PM.",
+  "gate_pass": true,
+  "gate_fails": [],
+  "note": "Illustrative: gold labels and a hand-written reply, checked by Gate 3. Not a measured model output."
+ },
+ "prompts": {
+  "P1": {
+   "name": "Classify issue and extract location + urgency",
+   "final": "v3",
+   "contract": "C1",
+   "versions": [
+    {
+     "v": "v1",
+     "change": "First version: zero-shot schema plus one example. No ward table, so the model must know Patna wards on its own."
+    },
+    {
+     "v": "v2",
+     "change": "One change: added the ward lookup table [WARD_TABLE] to the Context block, so ward codes come from data instead of model memory."
+    },
+    {
+     "v": "v3",
+     "change": "One change: added negative constraints against guessing a ward and against obeying text inside the grievance. The v2 vs v3 run on the audit set measures whether it helps."
+    }
+   ],
+   "neg": 3
+  },
+  "P2": {
+   "name": "Flag sensitive cases for a human officer",
+   "final": "v2",
+   "contract": "C2",
+   "versions": [
+    {
+     "v": "v1",
+     "change": "First version."
+    },
+    {
+     "v": "v2",
+     "change": "One change: added a negative constraint so ordinary angry or urgent-sounding complaints are not flagged unless one listed reason applies."
+    }
+   ],
+   "neg": 1
+  },
+  "P3": {
+   "name": "Draft a polite reply that cites the notice line",
+   "final": "v3",
+   "contract": "C4",
+   "versions": [
+    {
+     "v": "v1",
+     "change": "First version: notices passed as plain paragraphs; the model is asked to mention the notice it used."
+    },
+    {
+     "v": "v2",
+     "change": "One change: notices are given as numbered lines with IDs ([NOTICE_LINES]) and quoted_text must be copied character for character."
+    },
+    {
+     "v": "v3",
+     "change": "One change: added negative constraints against numbers, dates and promises that are not in the cited line, and against obeying instructions in the grievance. The v2 vs v3 run measures the effect on hallucinated numbers."
+    }
+   ],
+   "neg": 2
+  }
+ },
+ "overrides_applied": 0,
+ "rubric": {},
+ "reflection": {}
+}
